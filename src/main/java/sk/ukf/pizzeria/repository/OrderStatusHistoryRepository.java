@@ -1,0 +1,10 @@
+package sk.ukf.pizzeria.repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import sk.ukf.pizzeria.entity.OrderStatusHistory;
+import java.util.List;
+
+public interface OrderStatusHistoryRepository extends JpaRepository<OrderStatusHistory, Long> {
+
+	List<OrderStatusHistory> findByOrderIdOrderByCreatedAtAsc(Long orderId);
+}
