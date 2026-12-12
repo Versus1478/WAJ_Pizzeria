@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Chyba')}"></head>
+<body>
+
+<a th:replace="~{fragments/layout :: skip}"></a>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main th:replace="~{fragments/layout :: errorPage('Chyba', 'Nastala chyba', 'Požiadavku sa nepodarilo spracovať. Skúste to prosím znova.')}"></main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Stránka sa nenašla')}"></head>
+<body>
+
+<a th:replace="~{fragments/layout :: skip}"></a>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main th:replace="~{fragments/layout :: errorPage('404', 'Stránka sa nenašla', 'Stránka, ktorú hľadáte, neexistuje alebo bola presunutá.')}"></main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

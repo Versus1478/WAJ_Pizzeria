@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="${title} + ' | Pizzeria Konštantína Filozofa'">Pizzeria</title>
+	<link rel="icon" type="image/webp" th:href="@{/images/logo.webp}">
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<a class="skip-link" href="#obsah" th:fragment="skip">Preskočiť na obsah</a>
+
+<header class="site-header" th:fragment="header">
+	<div class="container header-inner">
+		<a class="brand" th:href="@{/}">
+			<img class="brand-logo" th:src="@{/images/logo.webp}" alt="Logo pizzerie" width="64" height="64">
+			<span class="brand-text">
+				<span class="brand-name">Pizzeria Konštantína Filozofa</span>
+				<span class="brand-place">v Nitre</span>
+			</span>
+		</a>
+		<nav class="main-nav" aria-label="Hlavné menu">
+			<a th:href="@{/}">Domov</a>
+		</nav>
+	</div>
+</header>
+
+<main id="obsah" class="error-page" th:fragment="errorPage(code, title, message)">
+	<div class="container error-box">
+		<p class="error-code" th:text="${code}">404</p>
+		<h1 th:text="${title}">Nadpis chyby</h1>
+		<p class="error-message" th:text="${message}">Popis chyby</p>
+		<a class="btn" th:href="@{/}">Späť na úvod</a>
+	</div>
+</main>
+
+<footer class="site-footer" th:fragment="footer">
+	<div class="container footer-inner">
+		<p>&copy; 2026 Pizzeria Konštantína Filozofa v Nitre</p>
+	</div>
+</footer>
+
+</body>
+</html>

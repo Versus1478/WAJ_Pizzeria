@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Prístup zamietnutý')}"></head>
+<body>
+
+<a th:replace="~{fragments/layout :: skip}"></a>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main th:replace="~{fragments/layout :: errorPage('403', 'Prístup zamietnutý', 'Na túto stránku nemáte oprávnenie. Prihláste sa pod správnym účtom alebo sa vráťte na úvod.')}"></main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

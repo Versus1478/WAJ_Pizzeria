@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Chyba servera')}"></head>
+<body>
+
+<a th:replace="~{fragments/layout :: skip}"></a>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main th:replace="~{fragments/layout :: errorPage('500', 'Chyba servera', 'Niečo sa pokazilo na našej strane. Skúste to prosím o chvíľu znova.')}"></main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>
