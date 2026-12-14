@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Prihlásenie')}"></head>
+<body>
+
+<a th:replace="~{fragments/layout :: skip}"></a>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="obsah">
+	<div class="container page">
+		<section class="form-card">
+			<h1>Prihlásenie</h1>
+			<p class="form-intro">Prihláste sa e-mailom a heslom, ktoré ste zadali pri registrácii.</p>
+
+			<p class="alert alert-error" role="alert" th:if="${param.chyba}">Nesprávny e-mail alebo heslo.</p>
+			<p class="alert alert-success" role="status" th:if="${param.odhlaseny}">Boli ste odhlásený.</p>
+			<p class="alert alert-success" role="status" th:if="${param.registrovany}">Registrácia prebehla úspešne. Teraz sa môžete prihlásiť.</p>
+
+			<form method="post" th:action="@{/prihlasenie}">
+				<div class="form-field">
+					<label for="email">E-mail</label>
+					<input id="email" name="email" type="email" maxlength="255" autocomplete="username" required autofocus>
+				</div>
+				<div class="form-field">
+					<label for="password">Heslo</label>
+					<input id="password" name="password" type="password" maxlength="72" autocomplete="current-password" required>
+				</div>
+				<div class="form-actions">
+					<button class="btn" type="submit">Prihlásiť sa</button>
+					<a th:href="@{/registracia}">Nemáte účet? Zaregistrujte sa</a>
+				</div>
+			</form>
+		</section>
+	</div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

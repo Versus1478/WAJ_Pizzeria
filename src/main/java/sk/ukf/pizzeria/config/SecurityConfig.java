@@ -1,0 +1,44 @@
+package sk.ukf.pizzeria.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+public class SecurityConfig {
+
+	@Bean
+	public PasswordEncoder passwordEncoder() {
+		return new BCryptPasswordEncoder();
+	}
+
+	@Bean
+	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+		http
+				.authorizeHttpRequests(auth -> auth
+						.requestMatchers("/", "/ponuka", "/ponuka/**", "/css/**", "/images/**", "/error", "/error/**").permitAll()
+						.requestMatchers("/prihlasenie", "/registracia").permitAll()
+						.requestMatchers("/kuchar/**").hasRole("COOK")
+						.requestMatchers("/kurier/**").hasRole("COURIER")
+						.anyRequest().authenticated())
+				.formLogin(form -> form
+						.loginPage("/prihlasenie")
+						.loginProcessingUrl("/prihlasenie")
+						.usernameParameter("email")
+						.passwordParameter("password")
+						.defaultSuccessUrl("/", false)
+						.failureUrl("/prihlasenie?chyba")
+						.permitAll())
+				.logout(logout -> logout
+						.logoutUrl("/odhlasenie")
+						.logoutSuccessUrl("/prihlasenie?odhlaseny")
+						.invalidateHttpSession(true)
+						.deleteCookies("JSESSIONID")
+						.permitAll());
+		return http.build();
+	}
+
+}

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Registrácia')}"></head>
+<body>
+
+<a th:replace="~{fragments/layout :: skip}"></a>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="obsah">
+	<div class="container page">
+		<section class="form-card form-card-wide">
+			<h1>Registrácia</h1>
+			<p class="form-intro">Vytvorte si zákaznícky účet. Údaje o adrese použijeme pri objednávkach.</p>
+
+			<form method="post" th:action="@{/registracia}" th:object="${registration}" novalidate>
+				<div class="form-grid">
+					<div class="form-field">
+						<label for="firstName">Meno</label>
+						<input id="firstName" type="text" th:field="*{firstName}" th:classappend="${#fields.hasErrors('firstName')} ? 'has-error'" autocomplete="given-name" maxlength="128">
+						<p class="field-error" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}">Chyba</p>
+					</div>
+					<div class="form-field">
+						<label for="lastName">Priezvisko</label>
+						<input id="lastName" type="text" th:field="*{lastName}" th:classappend="${#fields.hasErrors('lastName')} ? 'has-error'" autocomplete="family-name" maxlength="128">
+						<p class="field-error" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}">Chyba</p>
+					</div>
+					<div class="form-field form-field-full">
+						<label for="email">E-mail</label>
+						<input id="email" type="email" th:field="*{email}" th:classappend="${#fields.hasErrors('email')} ? 'has-error'" autocomplete="email" maxlength="255">
+						<p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Chyba</p>
+					</div>
+					<div class="form-field">
+						<label for="password">Heslo</label>
+						<input id="password" type="password" th:field="*{password}" th:classappend="${#fields.hasErrors('password')} ? 'has-error'" autocomplete="new-password" maxlength="72">
+						<p class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Chyba</p>
+					</div>
+					<div class="form-field">
+						<label for="passwordConfirm">Zopakujte heslo</label>
+						<input id="passwordConfirm" type="password" th:field="*{passwordConfirm}" th:classappend="${#fields.hasErrors('passwordConfirm')} ? 'has-error'" autocomplete="new-password" maxlength="72">
+						<p class="field-error" th:if="${#fields.hasErrors('passwordConfirm')}" th:errors="*{passwordConfirm}">Chyba</p>
+					</div>
+					<h2 class="form-section-title">Kontakt a adresa doručenia</h2>
+					<div class="form-field form-field-full">
+						<label for="phone">Telefón</label>
+						<input id="phone" type="tel" th:field="*{phone}" th:classappend="${#fields.hasErrors('phone')} ? 'has-error'" autocomplete="tel" maxlength="32">
+						<p class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Chyba</p>
+					</div>
+					<div class="form-field form-field-full">
+						<label for="street">Ulica a číslo domu</label>
+						<input id="street" type="text" th:field="*{street}" th:classappend="${#fields.hasErrors('street')} ? 'has-error'" autocomplete="street-address" maxlength="255">
+						<p class="field-error" th:if="${#fields.hasErrors('street')}" th:errors="*{street}">Chyba</p>
+					</div>
+					<div class="form-field">
+						<label for="city">Mesto</label>
+						<input id="city" type="text" th:field="*{city}" th:classappend="${#fields.hasErrors('city')} ? 'has-error'" autocomplete="address-level2" maxlength="128">
+						<p class="field-error" th:if="${#fields.hasErrors('city')}" th:errors="*{city}">Chyba</p>
+					</div>
+					<div class="form-field">
+						<label for="postalCode">PSČ</label>
+						<input id="postalCode" type="text" th:field="*{postalCode}" th:classappend="${#fields.hasErrors('postalCode')} ? 'has-error'" autocomplete="postal-code" maxlength="10">
+						<p class="field-error" th:if="${#fields.hasErrors('postalCode')}" th:errors="*{postalCode}">Chyba</p>
+					</div>
+				</div>
+				<div class="form-actions">
+					<button class="btn" type="submit">Vytvoriť účet</button>
+					<a th:href="@{/prihlasenie}">Už máte účet? Prihláste sa</a>
+				</div>
+			</form>
+		</section>
+	</div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>
