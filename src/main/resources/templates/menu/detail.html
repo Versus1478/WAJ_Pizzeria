@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pizza.name})}"></head>
+<body>
+
+<a th:replace="~{fragments/layout :: skip}"></a>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="obsah">
+	<div class="container page">
+		<p class="back-link"><a th:href="@{/ponuka}">&larr; Späť na ponuku</a></p>
+
+		<article class="pizza-detail">
+			<img class="detail-photo" th:if="${pizza.imageUrl != null}" th:src="@{${pizza.imageUrl}}" th:alt="'Pizza ' + ${pizza.name}" width="640" height="480">
+
+			<div class="detail-info">
+				<h1 th:text="${pizza.name}">Názov pizze</h1>
+
+				<ul class="tag-list" th:if="${!#lists.isEmpty(pizza.tags)}">
+					<li th:each="t : ${pizza.tags}"><a th:href="@{/ponuka(tag=${t.slug})}" th:text="${t.name}">Štítok</a></li>
+				</ul>
+
+				<p class="diet" th:if="${pizza.vegan}">Vegánska pizza</p>
+				<p class="diet" th:if="${pizza.vegetarian and !pizza.vegan}">Vegetariánska pizza</p>
+
+				<p class="detail-description" th:text="${pizza.description}">Popis pizze</p>
+
+				<h2>Zloženie</h2>
+				<p th:text="${#strings.listJoin(pizza.ingredients, ', ')}">Paradajkový základ, syr</p>
+
+				<h2>Veľkosti a ceny</h2>
+				<table class="size-table">
+					<thead>
+						<tr>
+							<th scope="col">Veľkosť</th>
+							<th scope="col">Priemer</th>
+							<th scope="col">Cena</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="s : ${pizza.sizes}">
+							<td th:text="${s.label}">Malá</td>
+							<td th:text="${s.diameterCm} + ' cm'">25 cm</td>
+							<td th:text="${#numbers.formatDecimal(s.price, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">5,90 €</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</article>
+	</div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

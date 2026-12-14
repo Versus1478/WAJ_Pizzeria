@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ponuka')}"></head>
+<body>
+
+<a th:replace="~{fragments/layout :: skip}"></a>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="obsah">
+	<div class="container page">
+		<h1>Ponuka pízz</h1>
+
+		<form class="search-form" method="get" th:action="@{/ponuka}">
+			<label class="visually-hidden" for="q">Názov pizze</label>
+			<input id="q" name="q" type="search" maxlength="50" placeholder="Hľadať pizzu podľa názvu" th:value="${q}">
+			<input type="hidden" name="tag" th:if="${selectedTag != ''}" th:value="${selectedTag}">
+			<button class="btn" type="submit">Hľadať</button>
+		</form>
+
+		<nav class="chips" aria-label="Filter podľa štítku">
+			<a class="chip" th:href="@{/ponuka(q=${q != '' ? q : null})}" th:classappend="${selectedTag == ''} ? 'is-active'">Všetky</a>
+			<a class="chip" th:each="t : ${tags}" th:href="@{/ponuka(tag=${t.slug}, q=${q != '' ? q : null})}" th:classappend="${selectedTag == t.slug} ? 'is-active'" th:text="${t.name}">Štítok</a>
+		</nav>
+
+		<p class="result-info">
+			Počet nájdených pízz: <strong th:text="${#lists.size(pizzas)}">0</strong>
+			<a th:if="${q != '' or selectedTag != ''}" th:href="@{/ponuka}">Zrušiť filtre</a>
+		</p>
+
+		<p class="empty-info" th:if="${#lists.isEmpty(pizzas)}">Pre zadané podmienky sme nenašli žiadnu pizzu.</p>
+
+		<div class="pizza-grid" th:unless="${#lists.isEmpty(pizzas)}">
+			<article class="pizza-card" th:each="p : ${pizzas}">
+				<a class="pizza-card-photo" th:href="@{/ponuka/{slug}(slug=${p.slug})}">
+					<img th:if="${p.imageUrl != null}" th:src="@{${p.imageUrl}}" th:alt="'Pizza ' + ${p.name}" width="640" height="480" loading="lazy">
+				</a>
+				<div class="pizza-card-body">
+					<h2><a th:href="@{/ponuka/{slug}(slug=${p.slug})}" th:text="${p.name}">Názov pizze</a></h2>
+					<ul class="tag-list" th:if="${!#lists.isEmpty(p.tags)}">
+						<li th:each="t : ${p.tags}" th:text="${t.name}">Štítok</li>
+					</ul>
+					<p class="pizza-card-text" th:text="${p.description}">Popis pizze</p>
+					<p class="pizza-card-footer">
+						<span class="price" th:if="${p.minPrice != null}">od <strong th:text="${#numbers.formatDecimal(p.minPrice, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">5,90 €</strong></span>
+						<a class="btn btn-small" th:href="@{/ponuka/{slug}(slug=${p.slug})}">Detail</a>
+					</p>
+				</div>
+			</article>
+		</div>
+	</div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>
