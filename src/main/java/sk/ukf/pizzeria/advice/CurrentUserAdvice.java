@@ -1,5 +1,6 @@
 package sk.ukf.pizzeria.advice;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -16,6 +17,11 @@ public class CurrentUserAdvice {
 			return user;
 		}
 		return null;
+	}
+
+	@ModelAttribute("currentPath")
+	public String currentPath(HttpServletRequest request) {
+		return request.getRequestURI();
 	}
 
 }

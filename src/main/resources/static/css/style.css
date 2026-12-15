@@ -537,11 +537,130 @@ a {
 	}
 }
 
-.nav-user {
-	padding: 6px 0 6px 24px;
+.main-nav a.active {
+	border-bottom-color: var(--gold);
+}
+
+.main-nav a.nav-user {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	margin-left: 8px;
+	padding: 4px 2px 4px 24px;
 	color: var(--gold);
 	font-weight: 600;
+	border-bottom: 0;
 	border-left: 1px solid rgba(251, 243, 226, 0.3);
+}
+
+.main-nav a.nav-user:hover .nav-user-name,
+.main-nav a.nav-user:focus-visible .nav-user-name,
+.main-nav a.nav-user.active .nav-user-name {
+	text-decoration: underline;
+	text-decoration-color: var(--gold);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 6px;
+}
+
+.avatar {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	font-family: Georgia, "Times New Roman", serif;
+	font-weight: 700;
+	font-size: 1.1rem;
+	letter-spacing: 0.02em;
+	color: var(--cream);
+	background: var(--red);
+	border-radius: 50%;
+	box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--gold);
+}
+
+.avatar-sm {
+	width: 30px;
+	height: 30px;
+	font-size: 0.8rem;
+	color: var(--red-dark);
+	background: var(--gold);
+	box-shadow: none;
+}
+
+.avatar-lg {
+	width: 72px;
+	height: 72px;
+	font-size: 1.7rem;
+}
+
+.profile-head {
+	display: flex;
+	align-items: center;
+	gap: 22px;
+	margin-bottom: 20px;
+	padding-bottom: 20px;
+	border-bottom: 1px solid var(--cream-dark);
+}
+
+.profile-head h1 {
+	margin-bottom: 4px;
+}
+
+.profile-head-meta {
+	margin: 0;
+	color: var(--ink-soft);
+	overflow-wrap: anywhere;
+}
+
+.password-wrap {
+	position: relative;
+	display: flex;
+}
+
+.password-wrap input {
+	flex: 1;
+	min-width: 0;
+	padding-right: 52px;
+}
+
+.password-toggle {
+	position: absolute;
+	top: 50%;
+	right: 6px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	color: var(--ink-soft);
+	background: none;
+	border: 0;
+	border-radius: 8px;
+	transform: translateY(-50%);
+	cursor: pointer;
+}
+
+.password-toggle .icon-hide,
+.password-toggle[aria-pressed="true"] .icon-show {
+	display: none;
+}
+
+.password-toggle[aria-pressed="true"] .icon-hide {
+	display: block;
+}
+
+.password-toggle:hover,
+.password-toggle:focus-visible {
+	color: var(--red);
+	background: var(--cream-dark);
+}
+
+.field-hint {
+	margin: 6px 0 0;
+	color: var(--ink-soft);
+	font-size: 0.88rem;
 }
 
 .nav-logout {
@@ -578,8 +697,25 @@ a {
 	max-width: 720px;
 }
 
-.form-card h1 {
+.form-card + .form-card {
+	margin-top: 28px;
+}
+
+.form-field input:disabled {
+	color: var(--ink-soft);
+	background: var(--cream);
+	cursor: not-allowed;
+}
+
+.form-card h1,
+.form-card > h2 {
 	margin-top: 0;
+}
+
+.form-card > h2 {
+	margin-bottom: 0.5em;
+	font-size: 1.6rem;
+	color: var(--red-dark);
 }
 
 .form-intro {
@@ -669,6 +805,29 @@ a {
 
 	.form-card {
 		padding: 22px 18px 26px;
+	}
+}
+
+@media (max-width: 760px) {
+	.main-nav {
+		width: 100%;
+		gap: 6px 20px;
+	}
+
+	.main-nav a.nav-user {
+		margin-left: 0;
+		padding-left: 0;
+		border-left: 0;
+	}
+
+	.profile-head {
+		gap: 16px;
+	}
+
+	.avatar-lg {
+		width: 56px;
+		height: 56px;
+		font-size: 1.35rem;
 	}
 }
 

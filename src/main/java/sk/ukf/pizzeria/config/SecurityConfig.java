@@ -19,7 +19,7 @@ public class SecurityConfig {
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		http
 				.authorizeHttpRequests(auth -> auth
-						.requestMatchers("/", "/ponuka", "/ponuka/**", "/css/**", "/images/**", "/error", "/error/**").permitAll()
+						.requestMatchers("/", "/ponuka", "/ponuka/**", "/css/**", "/js/**", "/images/**", "/error", "/error/**").permitAll()
 						.requestMatchers("/prihlasenie", "/registracia").permitAll()
 						.requestMatchers("/kuchar/**").hasRole("COOK")
 						.requestMatchers("/kurier/**").hasRole("COURIER")

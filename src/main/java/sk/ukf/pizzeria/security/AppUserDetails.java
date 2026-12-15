@@ -14,7 +14,7 @@ public class AppUserDetails implements UserDetails {
 	private final Long id;
 	private final String email;
 	private final String password;
-	private final String displayName;
+	private String displayName;
 	private final List<SimpleGrantedAuthority> authorities;
 
 	public AppUserDetails(Long id, String email, String password, String displayName, List<SimpleGrantedAuthority> authorities) {
@@ -31,6 +31,22 @@ public class AppUserDetails implements UserDetails {
 
 	public String getDisplayName() {
 		return displayName;
+	}
+
+	public void setDisplayName(String displayName) {
+		this.displayName = displayName;
+	}
+
+	public String getInitials() {
+		if (displayName == null || displayName.isBlank()) {
+			return "?";
+		}
+		String[] parts = displayName.trim().split("\\s+");
+		String initials = parts[0].substring(0, 1);
+		if (parts.length > 1) {
+			initials += parts[parts.length - 1].substring(0, 1);
+		}
+		return initials.toUpperCase();
 	}
 
 	public boolean hasRole(String role) {

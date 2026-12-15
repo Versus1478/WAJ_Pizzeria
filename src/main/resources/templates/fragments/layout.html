@@ -6,6 +6,7 @@
 	<title th:text="${title} + ' | Pizzeria Konštantína Filozofa'">Pizzeria</title>
 	<link rel="icon" type="image/webp" th:href="@{/images/logo.webp}">
 	<link rel="stylesheet" th:href="@{/css/style.css}">
+	<script th:src="@{/js/password-toggle.js}" defer></script>
 </head>
 <body>
 
@@ -20,12 +21,15 @@
 				<span class="brand-place">v Nitre</span>
 			</span>
 		</a>
-		<nav class="main-nav" aria-label="Hlavné menu">
-			<a th:href="@{/}">Domov</a>
-			<a th:href="@{/ponuka}">Ponuka</a>
-			<a th:if="${currentUser == null}" th:href="@{/prihlasenie}">Prihlásiť sa</a>
-			<a th:if="${currentUser == null}" th:href="@{/registracia}">Registrácia</a>
-			<span class="nav-user" th:if="${currentUser != null}" th:text="${currentUser.displayName}">Meno Priezvisko</span>
+		<nav class="main-nav" aria-label="Hlavné menu" th:with="path=${currentPath ?: ''}">
+			<a th:href="@{/}" th:classappend="${path == '/'} ? 'active'" th:attr="aria-current=${path == '/'} ? 'page'">Domov</a>
+			<a th:href="@{/ponuka}" th:classappend="${#strings.startsWith(path, '/ponuka')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/ponuka')} ? 'page'">Ponuka</a>
+			<a th:if="${currentUser == null}" th:href="@{/prihlasenie}" th:classappend="${#strings.startsWith(path, '/prihlasenie')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/prihlasenie')} ? 'page'">Prihlásiť sa</a>
+			<a th:if="${currentUser == null}" th:href="@{/registracia}" th:classappend="${#strings.startsWith(path, '/registracia')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/registracia')} ? 'page'">Registrácia</a>
+			<a class="nav-user" th:if="${currentUser != null}" th:href="@{/profil}" th:classappend="${#strings.startsWith(path, '/profil')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/profil')} ? 'page'">
+				<span class="avatar avatar-sm" aria-hidden="true" th:text="${currentUser.initials}">JN</span>
+				<span class="nav-user-name" th:text="${currentUser.displayName}">Meno Priezvisko</span>
+			</a>
 			<form class="nav-logout" th:if="${currentUser != null}" th:action="@{/odhlasenie}" method="post">
 				<button type="submit">Odhlásiť sa</button>
 			</form>
