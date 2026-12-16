@@ -24,6 +24,7 @@
 		<nav class="main-nav" aria-label="Hlavné menu" th:with="path=${currentPath ?: ''}">
 			<a th:href="@{/}" th:classappend="${path == '/'} ? 'active'" th:attr="aria-current=${path == '/'} ? 'page'">Domov</a>
 			<a th:href="@{/ponuka}" th:classappend="${#strings.startsWith(path, '/ponuka')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/ponuka')} ? 'page'">Ponuka</a>
+			<a th:if="${currentUser != null and currentUser.hasRole('COOK')}" th:href="@{/kuchar/pizzy}" th:classappend="${#strings.startsWith(path, '/kuchar')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/kuchar')} ? 'page'">Správa pízz</a>
 			<a th:if="${currentUser == null}" th:href="@{/prihlasenie}" th:classappend="${#strings.startsWith(path, '/prihlasenie')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/prihlasenie')} ? 'page'">Prihlásiť sa</a>
 			<a th:if="${currentUser == null}" th:href="@{/registracia}" th:classappend="${#strings.startsWith(path, '/registracia')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/registracia')} ? 'page'">Registrácia</a>
 			<a class="nav-user" th:if="${currentUser != null}" th:href="@{/profil}" th:classappend="${#strings.startsWith(path, '/profil')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/profil')} ? 'page'">

@@ -34,6 +34,7 @@
 			<article class="pizza-card" th:each="p : ${pizzas}">
 				<a class="pizza-card-photo" th:href="@{/ponuka/{slug}(slug=${p.slug})}">
 					<img th:if="${p.imageUrl != null}" th:src="@{${p.imageUrl}}" th:alt="'Pizza ' + ${p.name}" width="640" height="480" loading="lazy">
+					<span class="photo-placeholder" th:if="${p.imageUrl == null}">Fotografia pripravujeme</span>
 				</a>
 				<div class="pizza-card-body">
 					<h2><a th:href="@{/ponuka/{slug}(slug=${p.slug})}" th:text="${p.name}">Názov pizze</a></h2>

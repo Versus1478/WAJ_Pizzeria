@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Správa pízz')}"></head>
+<body>
+
+<a th:replace="~{fragments/layout :: skip}"></a>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="obsah">
+	<div class="container page">
+		<div class="page-head">
+			<h1>Správa pízz</h1>
+			<a class="btn" th:href="@{/kuchar/pizzy/nova}">Pridať pizzu</a>
+		</div>
+
+		<p class="alert alert-success" role="status" th:if="${param.vytvorena}">Pizza bola vytvorená.</p>
+		<p class="alert alert-success" role="status" th:if="${param.upravena}">Zmeny boli uložené.</p>
+
+		<p class="empty-info" th:if="${#lists.isEmpty(pizzas)}">Zatiaľ nie je v ponuke žiadna pizza.</p>
+
+		<div class="table-wrap" th:unless="${#lists.isEmpty(pizzas)}">
+			<table class="data-table">
+				<thead>
+					<tr>
+						<th scope="col">Názov</th>
+						<th scope="col">Ceny</th>
+						<th scope="col">Ingrediencie</th>
+						<th scope="col">Stav</th>
+						<th scope="col"><span class="visually-hidden">Akcie</span></th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="p : ${pizzas}" th:classappend="${!p.active} ? 'is-retired'">
+						<td>
+							<a th:if="${p.active}" th:href="@{/ponuka/{slug}(slug=${p.slug})}" th:text="${p.name}">Názov pizze</a>
+							<span th:unless="${p.active}" th:text="${p.name}">Názov pizze</span>
+						</td>
+						<td>
+							<span th:if="${p.minPrice != null}" th:text="${#numbers.formatDecimal(p.minPrice, 1, 'WHITESPACE', 2, 'COMMA')} + ' € – ' + ${#numbers.formatDecimal(p.maxPrice, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">5,90 € – 9,90 €</span>
+						</td>
+						<td th:text="${p.ingredientCount}">5</td>
+						<td>
+							<span class="badge badge-ok" th:if="${p.active}">V ponuke</span>
+							<span class="badge badge-off" th:unless="${p.active}">Vyradená</span>
+						</td>
+						<td class="data-actions">
+							<a class="btn btn-small" th:href="@{/kuchar/pizzy/{id}/upravit(id=${p.id})}">Upraviť</a>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

@@ -14,6 +14,12 @@ public interface PizzaRepository extends JpaRepository<Pizza, Long> {
 
 	boolean existsBySlug(String slug);
 
+	boolean existsByNameIgnoreCase(String name);
+
+	boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
+
+	List<Pizza> findAllByOrderByNameAsc();
+
 	List<Pizza> findByDeletedAtIsNullOrderByNameAsc();
 
 	List<Pizza> findByDeletedAtIsNullAndNameContainingIgnoreCaseOrderByNameAsc(String name);

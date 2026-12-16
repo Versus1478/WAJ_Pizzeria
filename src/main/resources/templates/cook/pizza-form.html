@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${editing} ? 'Úprava pizze' : 'Nová pizza')}"></head>
+<body>
+
+<a th:replace="~{fragments/layout :: skip}"></a>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="obsah">
+	<div class="container page">
+		<p class="back-link"><a th:href="@{/kuchar/pizzy}">&larr; Späť na zoznam pízz</a></p>
+
+		<section class="form-card form-card-wide">
+			<h1 th:text="${editing} ? 'Úprava pizze' : 'Nová pizza'">Nová pizza</h1>
+			<p class="form-intro">Vyplňte názov, popis, ceny jednotlivých veľkostí a zloženie pizze.</p>
+
+			<form method="post" th:action="@{${formAction}}" th:object="${form}" novalidate>
+				<p class="alert alert-error" role="alert" th:each="e : ${#fields.globalErrors()}" th:text="${e}">Chyba</p>
+
+				<div class="form-field">
+					<label for="name">Názov</label>
+					<input id="name" type="text" th:field="*{name}" th:classappend="${#fields.hasErrors('name')} ? 'has-error'" maxlength="128">
+					<p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Chyba</p>
+				</div>
+
+				<div class="form-field">
+					<label for="description">Popis</label>
+					<textarea id="description" rows="5" th:field="*{description}" th:classappend="${#fields.hasErrors('description')} ? 'has-error'" maxlength="2000"></textarea>
+					<p class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Chyba</p>
+				</div>
+
+				<fieldset class="form-fieldset">
+					<legend>Veľkosti a ceny</legend>
+					<div class="size-form-row" th:each="s, st : *{sizes}" th:if="${st.index < 3}">
+						<span class="size-form-label" th:text="${sizeTypes[st.index].label}">Malá</span>
+						<div class="form-field">
+							<label th:for="${'diameter' + st.index}">Priemer (cm)</label>
+							<input th:id="${'diameter' + st.index}" type="number" min="15" max="60" step="1" th:field="*{sizes[__${st.index}__].diameterCm}" th:classappend="${#fields.hasErrors('sizes[__${st.index}__].diameterCm')} ? 'has-error'">
+							<p class="field-error" th:if="${#fields.hasErrors('sizes[__${st.index}__].diameterCm')}" th:errors="*{sizes[__${st.index}__].diameterCm}">Chyba</p>
+						</div>
+						<div class="form-field">
+							<label th:for="${'price' + st.index}">Cena (€)</label>
+							<input th:id="${'price' + st.index}" type="number" min="0.01" max="999.99" step="0.01" th:field="*{sizes[__${st.index}__].price}" th:classappend="${#fields.hasErrors('sizes[__${st.index}__].price')} ? 'has-error'">
+							<p class="field-error" th:if="${#fields.hasErrors('sizes[__${st.index}__].price')}" th:errors="*{sizes[__${st.index}__].price}">Chyba</p>
+						</div>
+					</div>
+				</fieldset>
+
+				<fieldset class="form-fieldset">
+					<legend>Ingrediencie</legend>
+					<div class="check-grid">
+						<label class="check-item" th:each="o : ${ingredientOptions}">
+							<input type="checkbox" th:field="*{ingredientIds}" th:value="${o.id}">
+							<span th:text="${o.name}">Syr</span>
+						</label>
+					</div>
+					<p class="field-error" th:if="${#fields.hasErrors('ingredientIds')}" th:errors="*{ingredientIds}">Chyba</p>
+				</fieldset>
+
+				<fieldset class="form-fieldset">
+					<legend>Štítky</legend>
+					<div class="check-grid">
+						<label class="check-item" th:each="o : ${tagOptions}">
+							<input type="checkbox" th:field="*{tagIds}" th:value="${o.id}">
+							<span th:text="${o.name}">Pikantná</span>
+						</label>
+					</div>
+				</fieldset>
+
+				<div class="form-actions">
+					<button class="btn" type="submit">Uložiť pizzu</button>
+					<a th:href="@{/kuchar/pizzy}">Zrušiť</a>
+				</div>
+			</form>
+		</section>
+	</div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>
