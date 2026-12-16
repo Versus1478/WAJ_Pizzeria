@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Správa štítkov')}"></head>
+<body>
+
+<a th:replace="~{fragments/layout :: skip}"></a>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="obsah">
+	<div class="container page">
+		<nav th:replace="~{fragments/layout :: cookTabs('stitky')}"></nav>
+
+		<div class="page-head">
+			<h1>Štítky</h1>
+			<a class="btn" th:href="@{/kuchar/stitky/novy}">Pridať štítok</a>
+		</div>
+
+		<p class="alert alert-success" role="status" th:if="${flashSuccess}" th:text="${flashSuccess}">Hotovo.</p>
+		<p class="alert alert-error" role="alert" th:if="${flashError}" th:text="${flashError}">Chyba.</p>
+
+		<p class="empty-info" th:if="${#lists.isEmpty(tags)}">Zatiaľ nie je zadaný žiadny štítok.</p>
+
+		<div class="table-wrap" th:unless="${#lists.isEmpty(tags)}">
+			<table class="data-table">
+				<thead>
+					<tr>
+						<th scope="col">Názov</th>
+						<th scope="col">Slug</th>
+						<th scope="col">Použitie</th>
+						<th scope="col"><span class="visually-hidden">Akcie</span></th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr th:each="t : ${tags}">
+						<td th:text="${t.name}">Pikantná</td>
+						<td th:text="${t.slug}">pikantna</td>
+						<td th:text="${t.pizzaCount} + ' ×'">3 ×</td>
+						<td class="data-actions">
+							<a class="btn btn-small" th:href="@{/kuchar/stitky/{id}/upravit(id=${t.id})}">Upraviť</a>
+							<form class="inline-form" method="post" th:if="${t.pizzaCount == 0}" th:action="@{/kuchar/stitky/{id}/zmazat(id=${t.id})}" onsubmit="return confirm('Naozaj zmazať tento štítok?')">
+								<button class="btn btn-small btn-outline" type="submit">Zmazať</button>
+							</form>
+							<span class="inline-form" th:unless="${t.pizzaCount == 0}">
+								<button class="btn btn-small btn-outline" type="button" disabled title="Štítok sa používa v pizzách.">Zmazať</button>
+							</span>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+		<p class="field-hint">Štítok, ktorý sa používa v pizzách, nemožno zmazať. Slug sa vytvára z názvu a pri premenovaní sa nemení.</p>
+	</div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

@@ -9,4 +9,10 @@ public interface TagRepository extends JpaRepository<Tag, Long> {
 
 	Optional<Tag> findBySlug(String slug);
 	List<Tag> findAllByOrderByNameAsc();
+
+	boolean existsBySlug(String slug);
+
+	boolean existsByNameIgnoreCase(String name);
+
+	boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
 }

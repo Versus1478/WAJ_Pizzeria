@@ -1,6 +1,7 @@
 package sk.ukf.pizzeria.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import sk.ukf.pizzeria.entity.Pizza;
 
 import java.util.List;
@@ -27,5 +28,15 @@ public interface PizzaRepository extends JpaRepository<Pizza, Long> {
 	List<Pizza> findByDeletedAtIsNullAndTags_SlugOrderByNameAsc(String slug);
 
 	List<Pizza> findByDeletedAtIsNullAndNameContainingIgnoreCaseAndTags_SlugOrderByNameAsc(String name, String slug);
+
+	long countByIngredients_Id(Long ingredientId);
+
+	long countByTags_Id(Long tagId);
+
+	@Query("select i.id, count(p) from Pizza p join p.ingredients i group by i.id")
+	List<Object[]> countPizzasPerIngredient();
+
+	@Query("select t.id, count(p) from Pizza p join p.tags t group by t.id")
+	List<Object[]> countPizzasPerTag();
 
 }

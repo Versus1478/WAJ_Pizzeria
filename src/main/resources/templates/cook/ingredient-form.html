@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${editing} ? 'Úprava ingrediencie' : 'Nová ingrediencia')}"></head>
+<body>
+
+<a th:replace="~{fragments/layout :: skip}"></a>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="obsah">
+	<div class="container page">
+		<p class="back-link"><a th:href="@{/kuchar/ingrediencie}">&larr; Späť na zoznam ingrediencií</a></p>
+
+		<section class="form-card">
+			<h1 th:text="${editing} ? 'Úprava ingrediencie' : 'Nová ingrediencia'">Nová ingrediencia</h1>
+			<p class="form-intro">Zadajte názov a vlastnosti ingrediencie. Podľa nich sa pri pizzi určuje, či je vegetariánska alebo vegánska.</p>
+
+			<form method="post" th:action="@{${formAction}}" th:object="${form}" novalidate>
+				<div class="form-field">
+					<label for="name">Názov</label>
+					<input id="name" type="text" th:field="*{name}" th:classappend="${#fields.hasErrors('name')} ? 'has-error'" maxlength="100">
+					<p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Chyba</p>
+				</div>
+
+				<fieldset class="form-fieldset">
+					<legend>Vlastnosti</legend>
+					<div class="check-grid">
+						<label class="check-item">
+							<input type="checkbox" th:field="*{vegetarian}">
+							<span>Vegetariánska</span>
+						</label>
+						<label class="check-item">
+							<input type="checkbox" th:field="*{vegan}">
+							<span>Vegánska</span>
+						</label>
+						<label class="check-item">
+							<input type="checkbox" th:field="*{pizzaBase}">
+							<span>Základ pizze</span>
+						</label>
+					</div>
+					<p class="field-error" th:if="${#fields.hasErrors('vegan')}" th:errors="*{vegan}">Chyba</p>
+				</fieldset>
+
+				<div class="form-actions">
+					<button class="btn" type="submit">Uložiť ingredienciu</button>
+					<a th:href="@{/kuchar/ingrediencie}">Zrušiť</a>
+				</div>
+			</form>
+		</section>
+	</div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${editing} ? 'Úprava štítka' : 'Nový štítok')}"></head>
+<body>
+
+<a th:replace="~{fragments/layout :: skip}"></a>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="obsah">
+	<div class="container page">
+		<p class="back-link"><a th:href="@{/kuchar/stitky}">&larr; Späť na zoznam štítkov</a></p>
+
+		<section class="form-card">
+			<h1 th:text="${editing} ? 'Úprava štítka' : 'Nový štítok'">Nový štítok</h1>
+			<p class="form-intro">Štítky sa zobrazujú pri pizzách a slúžia na filtrovanie ponuky.</p>
+
+			<form method="post" th:action="@{${formAction}}" th:object="${form}" novalidate>
+				<div class="form-field">
+					<label for="name">Názov</label>
+					<input id="name" type="text" th:field="*{name}" th:classappend="${#fields.hasErrors('name')} ? 'has-error'" maxlength="64">
+					<p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Chyba</p>
+				</div>
+
+				<div class="form-actions">
+					<button class="btn" type="submit">Uložiť štítok</button>
+					<a th:href="@{/kuchar/stitky}">Zrušiť</a>
+				</div>
+			</form>
+		</section>
+	</div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>
