@@ -30,6 +30,13 @@
 					<p class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Chyba</p>
 				</div>
 
+				<div class="form-field">
+					<label for="imageUrl">Adresa obrázka (nepovinné)</label>
+					<input id="imageUrl" type="text" th:field="*{imageUrl}" th:classappend="${#fields.hasErrors('imageUrl')} ? 'has-error'" maxlength="512" placeholder="https://… alebo /images/pizzas/nazov.webp">
+					<p class="field-hint">Odkaz na fotografiu pizze. Bez obrázka sa zobrazí zástupný text.</p>
+					<p class="field-error" th:if="${#fields.hasErrors('imageUrl')}" th:errors="*{imageUrl}">Chyba</p>
+				</div>
+
 				<fieldset class="form-fieldset">
 					<legend>Veľkosti a ceny</legend>
 					<div class="size-form-row" th:each="s, st : *{sizes}" th:if="${st.index < 3}">

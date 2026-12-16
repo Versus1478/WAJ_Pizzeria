@@ -16,6 +16,8 @@
 
 		<p class="alert alert-success" role="status" th:if="${param.vytvorena}">Pizza bola vytvorená.</p>
 		<p class="alert alert-success" role="status" th:if="${param.upravena}">Zmeny boli uložené.</p>
+		<p class="alert alert-success" role="status" th:if="${param.vyradena}">Pizza bola vyradená z ponuky.</p>
+		<p class="alert alert-success" role="status" th:if="${param.obnovena}">Pizza je znova v ponuke.</p>
 
 		<p class="empty-info" th:if="${#lists.isEmpty(pizzas)}">Zatiaľ nie je v ponuke žiadna pizza.</p>
 
@@ -46,6 +48,12 @@
 						</td>
 						<td class="data-actions">
 							<a class="btn btn-small" th:href="@{/kuchar/pizzy/{id}/upravit(id=${p.id})}">Upraviť</a>
+							<form class="inline-form" method="post" th:if="${p.active}" th:action="@{/kuchar/pizzy/{id}/vyradit(id=${p.id})}" onsubmit="return confirm('Naozaj vyradiť túto pizzu z ponuky?')">
+								<button class="btn btn-small btn-outline" type="submit">Vyradiť</button>
+							</form>
+							<form class="inline-form" method="post" th:unless="${p.active}" th:action="@{/kuchar/pizzy/{id}/obnovit(id=${p.id})}">
+								<button class="btn btn-small" type="submit">Obnoviť</button>
+							</form>
 						</td>
 					</tr>
 				</tbody>

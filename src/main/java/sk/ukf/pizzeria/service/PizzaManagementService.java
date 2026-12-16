@@ -55,6 +55,7 @@ public class PizzaManagementService {
 		PizzaFormDto form = new PizzaFormDto();
 		form.setName(pizza.getName());
 		form.setDescription(pizza.getDescription());
+		form.setImageUrl(pizza.getImageUrl());
 
 		form.getSizes().clear();
 		for (PizzaSizeType type : SIZE_ORDER) {
@@ -120,8 +121,20 @@ public class PizzaManagementService {
 		}
 	}
 
+	@Transactional
+	public void retire(Long id) {
+		loadPizza(id).softDelete();
+	}
+
+	@Transactional
+	public void restore(Long id) {
+		loadPizza(id).restore();
+	}
+
 	private void apply(Pizza pizza, PizzaFormDto form) {
 		pizza.setDescription(form.getDescription().trim());
+		String imageUrl = form.getImageUrl() == null ? "" : form.getImageUrl().trim();
+		pizza.setImageUrl(imageUrl.isEmpty() ? null : imageUrl);
 
 		for (int i = 0; i < SIZE_ORDER.length; i++) {
 			PizzaSizeType type = SIZE_ORDER[i];

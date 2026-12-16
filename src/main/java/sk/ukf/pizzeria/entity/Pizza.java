@@ -143,6 +143,16 @@ public class Pizza {
 		return deletedAt == null;
 	}
 
+	public void softDelete() {
+		if (deletedAt == null) {
+			deletedAt = LocalDateTime.now();
+		}
+	}
+
+	public void restore() {
+		deletedAt = null;
+	}
+
 	public void addSize(PizzaSize size) {
 		sizes.add(size);
 		size.setPizza(this);

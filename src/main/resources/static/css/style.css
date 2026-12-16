@@ -904,6 +904,25 @@ a {
 	white-space: nowrap;
 }
 
+.inline-form {
+	display: inline-block;
+	margin: 0 0 0 6px;
+}
+
+.btn-outline {
+	padding: 4px 14px;
+	color: var(--red-dark);
+	background: transparent;
+	border: 2px solid var(--red-dark);
+	box-shadow: none;
+}
+
+.btn-outline:hover,
+.btn-outline:focus-visible {
+	color: var(--cream);
+	background: var(--red-dark);
+}
+
 .badge {
 	display: inline-block;
 	padding: 3px 10px;

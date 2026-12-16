@@ -3,6 +3,7 @@ package sk.ukf.pizzeria.dto;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import java.util.ArrayList;
@@ -19,6 +20,11 @@ public class PizzaFormDto {
 	@NotBlank(message = "Zadajte popis pizze.")
 	@Size(max = 2000, message = "Popis môže mať najviac 2000 znakov.")
 	private String description;
+
+	@Size(max = 512, message = "Adresa obrázka môže mať najviac 512 znakov.")
+	@Pattern(regexp = "^$|^(?!.*\\.\\.)(https?://|/images/)\\S+$",
+			message = "Zadajte adresu začínajúcu na http://, https:// alebo /images/.")
+	private String imageUrl;
 
 	@Valid
 	private List<PizzaSizeFormDto> sizes = new ArrayList<>();
@@ -48,6 +54,14 @@ public class PizzaFormDto {
 
 	public void setDescription(String description) {
 		this.description = description;
+	}
+
+	public String getImageUrl() {
+		return imageUrl;
+	}
+
+	public void setImageUrl(String imageUrl) {
+		this.imageUrl = imageUrl;
 	}
 
 	public List<PizzaSizeFormDto> getSizes() {

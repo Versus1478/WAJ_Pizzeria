@@ -85,6 +85,18 @@ public class CookPizzaController {
 		return FORM_VIEW;
 	}
 
+	@PostMapping(LIST_URL + "/{id}/vyradit")
+	public String retire(@PathVariable("id") Long id) {
+		pizzaService.retire(id);
+		return "redirect:" + LIST_URL + "?vyradena";
+	}
+
+	@PostMapping(LIST_URL + "/{id}/obnovit")
+	public String restore(@PathVariable("id") Long id) {
+		pizzaService.restore(id);
+		return "redirect:" + LIST_URL + "?obnovena";
+	}
+
 	private void checkSizes(PizzaFormDto form, BindingResult bindingResult) {
 		if (form.getSizes() == null || form.getSizes().size() != PizzaSizeType.values().length) {
 			bindingResult.reject("sizes.invalid", "Neplatné údaje o veľkostiach.");
