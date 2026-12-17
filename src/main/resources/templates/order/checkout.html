@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Objednávka')}"></head>
+<body>
+
+<a th:replace="~{fragments/layout :: skip}"></a>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="obsah">
+	<div class="container page">
+		<div class="page-head">
+			<h1>Dokončenie objednávky</h1>
+			<a th:href="@{/kosik}">Späť do košíka</a>
+		</div>
+
+		<div class="checkout">
+			<form method="post" th:action="@{/objednavka}" th:object="${form}" novalidate>
+				<p class="alert alert-error" role="alert" th:each="err : ${#fields.globalErrors()}" th:text="${err}">Chyba</p>
+
+				<section class="form-section">
+					<div class="form-section-head">
+						<h2>Kam doručiť</h2>
+						<p>Adresu sme predvyplnili z vášho profilu.</p>
+					</div>
+					<div class="form-grid">
+						<div class="form-field form-field-full">
+							<label for="street">Ulica a číslo domu</label>
+							<input id="street" type="text" th:field="*{street}" th:classappend="${#fields.hasErrors('street')} ? 'has-error'" autocomplete="street-address" maxlength="255">
+							<p class="field-error" th:if="${#fields.hasErrors('street')}" th:errors="*{street}">Chyba</p>
+						</div>
+						<div class="form-field">
+							<label for="city">Mesto</label>
+							<input id="city" type="text" th:field="*{city}" th:classappend="${#fields.hasErrors('city')} ? 'has-error'" autocomplete="address-level2" maxlength="128">
+							<p class="field-error" th:if="${#fields.hasErrors('city')}" th:errors="*{city}">Chyba</p>
+						</div>
+						<div class="form-field">
+							<label for="postalCode">PSČ</label>
+							<input id="postalCode" type="text" th:field="*{postalCode}" th:classappend="${#fields.hasErrors('postalCode')} ? 'has-error'" autocomplete="postal-code" maxlength="10">
+							<p class="field-error" th:if="${#fields.hasErrors('postalCode')}" th:errors="*{postalCode}">Chyba</p>
+						</div>
+						<div class="form-field form-field-full">
+							<label for="phone">Telefón pre kuriéra</label>
+							<input id="phone" type="tel" th:field="*{phone}" th:classappend="${#fields.hasErrors('phone')} ? 'has-error'" autocomplete="tel" maxlength="32">
+							<p class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Chyba</p>
+						</div>
+						<div class="form-field form-field-full">
+							<label for="note">Poznámka pre kuchyňu alebo kuriéra (nepovinné)</label>
+							<textarea id="note" rows="3" th:field="*{note}" th:classappend="${#fields.hasErrors('note')} ? 'has-error'" maxlength="500"></textarea>
+							<p class="field-error" th:if="${#fields.hasErrors('note')}" th:errors="*{note}">Chyba</p>
+						</div>
+					</div>
+				</section>
+
+				<section class="form-section">
+					<div class="form-section-head">
+						<h2>Platba</h2>
+						<p>Platíte až pri prevzatí.</p>
+					</div>
+					<div>
+						<fieldset class="pay-options">
+							<legend class="visually-hidden">Spôsob platby</legend>
+							<label class="pay-option" th:each="m : ${paymentMethods}">
+								<input type="radio" th:field="*{paymentMethod}" th:value="${m}">
+								<strong th:text="${m.label}">Hotovosť</strong>
+								<span th:text="${m.name() == 'CASH'} ? 'Kuriérovi pri dverách.' : 'Kartou pri prevzatí.'">Kuriérovi pri dverách.</span>
+							</label>
+						</fieldset>
+						<p class="field-error" th:if="${#fields.hasErrors('paymentMethod')}" th:errors="*{paymentMethod}">Chyba</p>
+					</div>
+				</section>
+
+				<section class="form-section">
+					<div class="form-section-head">
+						<h2>Zľavový kód</h2>
+						<p>Z predošlej doručenej objednávky.</p>
+					</div>
+					<div class="form-field">
+						<label for="discountCode">Kód (nepovinné)</label>
+						<input id="discountCode" type="text" th:field="*{discountCode}" th:classappend="${#fields.hasErrors('discountCode')} ? 'has-error'" maxlength="16" autocomplete="off">
+						<p class="field-hint">Zníži cenu tejto objednávky o 10 %. Každý kód sa dá použiť raz.</p>
+						<p class="field-error" th:if="${#fields.hasErrors('discountCode')}" th:errors="*{discountCode}">Chyba</p>
+					</div>
+				</section>
+
+				<div class="form-actions">
+					<button class="btn" type="submit">Odoslať objednávku</button>
+					<a th:href="@{/kosik}">Späť do košíka</a>
+				</div>
+			</form>
+
+			<aside class="checkout-side" aria-label="Zhrnutie objednávky">
+				<div class="ticket">
+					<h2>Vaša objednávka</h2>
+					<ul class="receipt">
+						<li class="receipt-line" th:each="i : ${cart.items}">
+							<span class="receipt-name">
+								<strong th:text="${i.quantity} + ' ×'">2 ×</strong>
+								<span th:text="${i.pizzaName}">Margherita</span>
+								<small th:text="${i.sizeLabel} + ', ' + ${i.diameterCm} + ' cm'">Malá, 25 cm</small>
+							</span>
+							<span class="leader" aria-hidden="true"></span>
+							<span class="receipt-price" th:text="${#numbers.formatDecimal(i.lineTotal, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">11,80 €</span>
+						</li>
+					</ul>
+					<p class="receipt-total"><span>Spolu</span><strong th:text="${#numbers.formatDecimal(cart.total, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">23,60 €</strong></p>
+					<p class="field-hint">Zľavu započíta server pri odoslaní.</p>
+				</div>
+			</aside>
+		</div>
+	</div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Moje objednávky')}"></head>
+<body>
+
+<a th:replace="~{fragments/layout :: skip}"></a>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="obsah">
+	<div class="container page">
+		<div class="page-head">
+			<h1>Moje objednávky</h1>
+			<a th:href="@{/ponuka}">Pozrieť ponuku</a>
+		</div>
+
+		<p class="alert alert-success" role="status" th:if="${flashSuccess}" th:text="${flashSuccess}">Hotovo.</p>
+		<p class="alert alert-error" role="alert" th:if="${flashError}" th:text="${flashError}">Chyba.</p>
+
+		<div th:if="${#lists.isEmpty(orders)}">
+			<p class="empty-info">Zatiaľ ste si nič neobjednali.</p>
+			<a class="btn" th:href="@{/ponuka}">Vybrať pizzu</a>
+		</div>
+
+		<ul class="order-list" th:unless="${#lists.isEmpty(orders)}">
+			<li th:each="o : ${orders}">
+				<a class="order-item" th:classappend="${o.progressStep lt 0} ? 'is-cancelled'" th:href="@{/objednavky/{id}(id=${o.id})}">
+					<span class="thumbs" aria-hidden="true">
+						<img th:each="u : ${o.thumbUrls}" th:src="@{${u}}" alt="" width="48" height="48">
+						<span class="thumb-fallback" th:if="${#lists.isEmpty(o.thumbUrls)}" th:text="${o.initial}">M</span>
+					</span>
+					<span class="order-item-main">
+						<strong class="order-item-title" th:text="${o.itemsLabel}">Margherita, Hawai</strong>
+						<span class="order-item-sub">
+							<span th:text="'Objednávka #' + ${o.id}">Objednávka #8</span>
+							<span th:text="${#temporals.format(o.createdAt, 'd. M. yyyy, HH:mm')}">12. 12. 2026, 17:20</span>
+							<span th:text="${o.itemCount} + ' ks'">2 ks</span>
+						</span>
+						<span class="step-bar" th:if="${o.progressStep ge 0 and o.progressStep lt 4}" aria-hidden="true">
+							<i th:each="n : ${#numbers.sequence(0, 4)}" th:classappend="${n le o.progressStep} ? 'on'"></i>
+						</span>
+					</span>
+					<span class="order-item-end">
+						<strong class="order-item-price" th:text="${#numbers.formatDecimal(o.total, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">20,30 €</strong>
+						<span class="badge" th:classappend="${o.statusClass}" th:text="${o.statusLabel}">Nová</span>
+					</span>
+				</a>
+			</li>
+		</ul>
+	</div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

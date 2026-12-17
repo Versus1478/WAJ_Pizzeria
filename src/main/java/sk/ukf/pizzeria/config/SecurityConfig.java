@@ -22,7 +22,7 @@ public class SecurityConfig {
 						.requestMatchers("/", "/ponuka", "/ponuka/**", "/css/**", "/js/**", "/images/**", "/error", "/error/**").permitAll()
 						.requestMatchers("/prihlasenie", "/registracia").permitAll()
 						.requestMatchers("/kuchar/**").hasRole("COOK")
-						.requestMatchers("/kosik", "/kosik/**").hasRole("CUSTOMER")
+						.requestMatchers("/kosik", "/kosik/**", "/objednavka", "/objednavky", "/objednavky/**").hasRole("CUSTOMER")
 						.requestMatchers("/kurier/**").hasRole("COURIER")
 						.anyRequest().authenticated())
 				.formLogin(form -> form

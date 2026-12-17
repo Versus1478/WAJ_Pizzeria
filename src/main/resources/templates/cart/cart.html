@@ -67,7 +67,10 @@
 
 			<div class="cart-summary">
 				<p class="field-hint">Cena sa počíta na serveri podľa aktuálneho cenníka.</p>
-				<p class="cart-total">Spolu: <strong th:text="${#numbers.formatDecimal(cart.total, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">23,60 €</strong></p>
+				<div class="cart-checkout">
+					<p class="cart-total">Spolu: <strong th:text="${#numbers.formatDecimal(cart.total, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">23,60 €</strong></p>
+					<a class="btn" th:unless="${cart.hasUnavailable}" th:href="@{/objednavka}">Pokračovať k objednávke</a>
+				</div>
 			</div>
 		</div>
 	</div>

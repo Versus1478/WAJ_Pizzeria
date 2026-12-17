@@ -15,7 +15,7 @@
 <header class="site-header" th:fragment="header">
 	<div class="container header-inner">
 		<a class="brand" th:href="@{/}">
-			<img class="brand-logo" th:src="@{/images/logo.webp}" alt="Logo pizzerie" width="64" height="64">
+			<img class="brand-logo" th:src="@{/images/logo.webp}" alt="Logo pizzerie" width="56" height="56">
 			<span class="brand-text">
 				<span class="brand-name">Pizzeria Konštantína Filozofa</span>
 				<span class="brand-place">v Nitre</span>
@@ -25,9 +25,14 @@
 			<a th:href="@{/}" th:classappend="${path == '/'} ? 'active'" th:attr="aria-current=${path == '/'} ? 'page'">Domov</a>
 			<a th:href="@{/ponuka}" th:classappend="${#strings.startsWith(path, '/ponuka')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/ponuka')} ? 'page'">Ponuka</a>
 			<a th:if="${currentUser != null and currentUser.hasRole('COOK')}" th:href="@{/kuchar/pizzy}" th:classappend="${#strings.startsWith(path, '/kuchar')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/kuchar')} ? 'page'">Správa ponuky</a>
-			<a th:if="${currentUser != null and currentUser.hasRole('CUSTOMER')}" th:href="@{/kosik}" th:classappend="${#strings.startsWith(path, '/kosik')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/kosik')} ? 'page'">Košík<span class="cart-badge" th:if="${cartCount != null and cartCount > 0}" th:text="${cartCount}">2</span></a>
-			<a th:if="${currentUser == null}" th:href="@{/prihlasenie}" th:classappend="${#strings.startsWith(path, '/prihlasenie')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/prihlasenie')} ? 'page'">Prihlásiť sa</a>
-			<a th:if="${currentUser == null}" th:href="@{/registracia}" th:classappend="${#strings.startsWith(path, '/registracia')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/registracia')} ? 'page'">Registrácia</a>
+			<a th:if="${currentUser != null and currentUser.hasRole('CUSTOMER')}" th:href="@{/objednavky}" th:classappend="${#strings.startsWith(path, '/objednavk')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/objednavk')} ? 'page'">Moje objednávky</a>
+		</nav>
+		<div class="header-account" th:with="path=${currentPath ?: ''}">
+			<a class="cart-link" th:if="${currentUser != null and currentUser.hasRole('CUSTOMER')}" th:href="@{/kosik}" th:classappend="${#strings.startsWith(path, '/kosik')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/kosik')} ? 'page', aria-label=${cartCount != null and cartCount > 0} ? 'Košík, ' + ${cartCount} + ' ks' : 'Košík'">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a1 1 0 0 0 1 .8h9.3a1 1 0 0 0 1-.8L20.5 7H6"/></svg>
+				<span>Košík</span>
+				<span class="cart-count" aria-hidden="true" th:if="${cartCount != null and cartCount > 0}" th:text="${cartCount}">2</span>
+			</a>
 			<a class="nav-user" th:if="${currentUser != null}" th:href="@{/profil}" th:classappend="${#strings.startsWith(path, '/profil')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/profil')} ? 'page'">
 				<span class="avatar avatar-sm" aria-hidden="true" th:text="${currentUser.initials}">JN</span>
 				<span class="nav-user-name" th:text="${currentUser.displayName}">Meno Priezvisko</span>
@@ -35,7 +40,9 @@
 			<form class="nav-logout" th:if="${currentUser != null}" th:action="@{/odhlasenie}" method="post">
 				<button type="submit">Odhlásiť sa</button>
 			</form>
-		</nav>
+			<a class="nav-login" th:if="${currentUser == null}" th:href="@{/prihlasenie}" th:attr="aria-current=${#strings.startsWith(path, '/prihlasenie')} ? 'page'">Prihlásiť sa</a>
+			<a class="nav-register" th:if="${currentUser == null}" th:href="@{/registracia}" th:attr="aria-current=${#strings.startsWith(path, '/registracia')} ? 'page'">Registrácia</a>
+		</div>
 	</div>
 </header>
 

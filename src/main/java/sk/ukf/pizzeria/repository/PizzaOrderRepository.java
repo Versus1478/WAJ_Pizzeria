@@ -1,12 +1,29 @@
 package sk.ukf.pizzeria.repository;
 
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import sk.ukf.pizzeria.entity.OrderStatus;
 import sk.ukf.pizzeria.entity.PizzaOrder;
 import java.util.List;
+import java.util.Optional;
 
 public interface PizzaOrderRepository extends JpaRepository<PizzaOrder, Long> {
 
 	List<PizzaOrder> findByCustomerIdOrderByCreatedAtDesc(Long customerId);
 	List<PizzaOrder> findByStatusOrderByCreatedAtAsc(OrderStatus status);
+
+	Optional<PizzaOrder> findByIdAndCustomerId(Long id, Long customerId);
+
+	Optional<PizzaOrder> findByDiscountCodeAndCustomerId(String discountCode, Long customerId);
+
+	boolean existsByDiscountCode(String discountCode);
+
+	boolean existsByUsedDiscountCode(String usedDiscountCode);
+
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select o from PizzaOrder o where o.id = :id and o.customer.id = :customerId")
+	Optional<PizzaOrder> findForUpdate(@Param("id") Long id, @Param("customerId") Long customerId);
 }
