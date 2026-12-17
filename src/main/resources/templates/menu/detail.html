@@ -30,12 +30,13 @@
 				<p th:text="${#strings.listJoin(pizza.ingredients, ', ')}">Paradajkový základ, syr</p>
 
 				<h2>Veľkosti a ceny</h2>
-				<table class="size-table">
+				<table class="size-table" th:classappend="${currentUser == null or currentUser.hasRole('CUSTOMER')} ? 'size-table-order'">
 					<thead>
 						<tr>
 							<th scope="col">Veľkosť</th>
 							<th scope="col">Priemer</th>
 							<th scope="col">Cena</th>
+							<th scope="col" th:if="${currentUser == null or currentUser.hasRole('CUSTOMER')}"><span class="visually-hidden">Objednať</span></th>
 						</tr>
 					</thead>
 					<tbody>
@@ -43,6 +44,16 @@
 							<td th:text="${s.label}">Malá</td>
 							<td th:text="${s.diameterCm} + ' cm'">25 cm</td>
 							<td th:text="${#numbers.formatDecimal(s.price, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">5,90 €</td>
+							<td class="order-cell" th:if="${currentUser != null and currentUser.hasRole('CUSTOMER')}">
+								<form class="add-form" method="post" th:action="@{/kosik/pridat}">
+									<input type="hidden" name="pizzaSizeId" th:value="${s.id}">
+									<input class="qty-input" type="number" name="quantity" value="1" min="1" max="20" th:attr="aria-label='Množstvo, ' + ${s.label}">
+									<button class="btn btn-small" type="submit">Do košíka</button>
+								</form>
+							</td>
+							<td class="order-cell" th:if="${currentUser == null}">
+								<a class="btn btn-small btn-outline" th:href="@{/prihlasenie}">Prihlásiť sa</a>
+							</td>
 						</tr>
 					</tbody>
 				</table>

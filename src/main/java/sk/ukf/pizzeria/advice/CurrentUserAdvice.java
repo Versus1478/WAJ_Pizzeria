@@ -6,9 +6,16 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import sk.ukf.pizzeria.security.AppUserDetails;
+import sk.ukf.pizzeria.service.CartService;
 
 @ControllerAdvice
 public class CurrentUserAdvice {
+
+	private final CartService cartService;
+
+	public CurrentUserAdvice(CartService cartService) {
+		this.cartService = cartService;
+	}
 
 	@ModelAttribute("currentUser")
 	public AppUserDetails currentUser() {
@@ -22,6 +29,15 @@ public class CurrentUserAdvice {
 	@ModelAttribute("currentPath")
 	public String currentPath(HttpServletRequest request) {
 		return request.getRequestURI();
+	}
+
+	@ModelAttribute("cartCount")
+	public Long cartCount() {
+		AppUserDetails user = currentUser();
+		if (user != null && user.hasRole("CUSTOMER")) {
+			return cartService.countItems(user.getId());
+		}
+		return null;
 	}
 
 }
