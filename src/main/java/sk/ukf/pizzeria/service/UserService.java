@@ -85,7 +85,7 @@ public class UserService {
 	}
 
 	@Transactional
-	public void updateProfile(Long userId, ProfileDto dto) {
+	public void updateProfile(Long userId, ProfileDto dto, boolean includeAddress) {
 		User user = loadUser(userId);
 		user.setFirstName(dto.getFirstName().trim());
 		user.setLastName(dto.getLastName().trim());
@@ -97,9 +97,11 @@ public class UserService {
 			user.setProfile(profile);
 		}
 		profile.setPhone(dto.getPhone().trim());
-		profile.setStreet(dto.getStreet().trim());
-		profile.setCity(dto.getCity().trim());
-		profile.setPostalCode(dto.getPostalCode().trim());
+		if (includeAddress) {
+			profile.setStreet(dto.getStreet().trim());
+			profile.setCity(dto.getCity().trim());
+			profile.setPostalCode(dto.getPostalCode().trim());
+		}
 	}
 
 	@Transactional

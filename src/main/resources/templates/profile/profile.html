@@ -17,7 +17,8 @@
 					<p class="profile-head-meta"><strong th:text="${currentUser.displayName}">Meno Priezvisko</strong> · <span th:text="${currentUser.username}">e-mail</span></p>
 				</div>
 			</div>
-			<p class="form-intro">Tu upravíte svoje osobné údaje a adresu doručenia.</p>
+			<p class="form-intro" th:if="${showAddress}">Tu upravíte svoje osobné údaje a adresu doručenia.</p>
+			<p class="form-intro" th:unless="${showAddress}">Tu upravíte svoje meno a kontakt.</p>
 
 			<p class="alert alert-success" role="status" th:if="${param.ulozene}">Údaje boli uložené.</p>
 
@@ -38,23 +39,23 @@
 						<input id="lastName" type="text" th:field="*{lastName}" th:classappend="${#fields.hasErrors('lastName')} ? 'has-error'" autocomplete="family-name" maxlength="128">
 						<p class="field-error" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}">Chyba</p>
 					</div>
-					<h2 class="form-section-title">Kontakt a adresa doručenia</h2>
+					<h2 class="form-section-title" th:text="${showAddress} ? 'Kontakt a adresa doručenia' : 'Kontakt'">Kontakt a adresa doručenia</h2>
 					<div class="form-field form-field-full">
 						<label for="phone">Telefón</label>
 						<input id="phone" type="tel" th:field="*{phone}" th:classappend="${#fields.hasErrors('phone')} ? 'has-error'" autocomplete="tel" maxlength="32">
 						<p class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Chyba</p>
 					</div>
-					<div class="form-field form-field-full">
+					<div class="form-field form-field-full" th:if="${showAddress}">
 						<label for="street">Ulica a číslo domu</label>
 						<input id="street" type="text" th:field="*{street}" th:classappend="${#fields.hasErrors('street')} ? 'has-error'" autocomplete="street-address" maxlength="255">
 						<p class="field-error" th:if="${#fields.hasErrors('street')}" th:errors="*{street}">Chyba</p>
 					</div>
-					<div class="form-field">
+					<div class="form-field" th:if="${showAddress}">
 						<label for="city">Mesto</label>
 						<input id="city" type="text" th:field="*{city}" th:classappend="${#fields.hasErrors('city')} ? 'has-error'" autocomplete="address-level2" maxlength="128">
 						<p class="field-error" th:if="${#fields.hasErrors('city')}" th:errors="*{city}">Chyba</p>
 					</div>
-					<div class="form-field">
+					<div class="form-field" th:if="${showAddress}">
 						<label for="postalCode">PSČ</label>
 						<input id="postalCode" type="text" th:field="*{postalCode}" th:classappend="${#fields.hasErrors('postalCode')} ? 'has-error'" autocomplete="postal-code" maxlength="10">
 						<p class="field-error" th:if="${#fields.hasErrors('postalCode')}" th:errors="*{postalCode}">Chyba</p>

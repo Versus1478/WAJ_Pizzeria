@@ -25,10 +25,10 @@ INSERT INTO user_role (user_id, role_id) VALUES
 INSERT INTO user_profile (user_id, phone, street, city, postal_code) VALUES
     (1, '+421 900 111 001', 'Štúrova 12', 'Nitra', '949 01'),
     (2, '+421 900 111 002', 'Mostná 5', 'Nitra', '949 01'),
-    (3, '+421 900 222 001', 'Hviezdoslavova 8', 'Nitra', '949 01'),
-    (4, '+421 900 222 002', 'Wilsonovo nábrežie 3', 'Nitra', '949 01'),
-    (5, '+421 900 333 001', 'Kupecká 21', 'Nitra', '949 01'),
-    (6, '+421 900 333 002', 'Štefánikova trieda 40', 'Nitra', '949 01');
+    (3, '+421 900 222 001', NULL, NULL, NULL),
+    (4, '+421 900 222 002', NULL, NULL, NULL),
+    (5, '+421 900 333 001', NULL, NULL, NULL),
+    (6, '+421 900 333 002', NULL, NULL, NULL);
 
 INSERT INTO ingredient (id, name, vegetarian, vegan, pizza_base) VALUES
     (1, 'Paradajkový základ', 1, 1, 1),

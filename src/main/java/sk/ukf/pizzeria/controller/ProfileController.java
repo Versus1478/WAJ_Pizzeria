@@ -20,11 +20,17 @@ import sk.ukf.pizzeria.service.UserService;
 public class ProfileController {
 
 	private static final String VIEW = "profile/profile";
+	private static final String CUSTOMER_ROLE = "CUSTOMER";
 
 	private final UserService userService;
 
 	public ProfileController(UserService userService) {
 		this.userService = userService;
+	}
+
+	@ModelAttribute("showAddress")
+	public boolean showAddress(@AuthenticationPrincipal AppUserDetails user) {
+		return user.hasRole(CUSTOMER_ROLE);
 	}
 
 	@GetMapping
@@ -39,14 +45,26 @@ public class ProfileController {
 								@Valid @ModelAttribute("profile") ProfileDto profile,
 								BindingResult bindingResult,
 								Model model) {
+		boolean customer = user.hasRole(CUSTOMER_ROLE);
+		if (customer) {
+			requireFilled(bindingResult, profile.getStreet(), "street", "Zadajte ulicu a číslo domu.");
+			requireFilled(bindingResult, profile.getCity(), "city", "Zadajte mesto.");
+			requireFilled(bindingResult, profile.getPostalCode(), "postalCode", "Zadajte PSČ.");
+		}
 		if (bindingResult.hasErrors()) {
 			model.addAttribute("passwordChange", new PasswordChangeDto());
 			return VIEW;
 		}
 
-		userService.updateProfile(user.getId(), profile);
+		userService.updateProfile(user.getId(), profile, customer);
 		user.setDisplayName(profile.getFirstName().trim() + " " + profile.getLastName().trim());
 		return "redirect:/profil?ulozene";
+	}
+
+	private void requireFilled(BindingResult bindingResult, String value, String field, String message) {
+		if ((value == null || value.isBlank()) && !bindingResult.hasFieldErrors(field)) {
+			bindingResult.rejectValue(field, "required", message);
+		}
 	}
 
 	@PostMapping("/heslo")

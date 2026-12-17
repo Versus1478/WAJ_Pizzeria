@@ -18,16 +18,13 @@ public class ProfileDto {
 	@Pattern(regexp = "^\\+?[0-9 ]{9,20}$", message = "Zadajte telefónne číslo v tvare +421 900 000 000.")
 	private String phone;
 
-	@NotBlank(message = "Zadajte ulicu a číslo domu.")
 	@Size(max = 255, message = "Ulica môže mať najviac 255 znakov.")
 	private String street;
 
-	@NotBlank(message = "Zadajte mesto.")
 	@Size(max = 128, message = "Mesto môže mať najviac 128 znakov.")
 	private String city;
 
-	@NotBlank(message = "Zadajte PSČ.")
-	@Pattern(regexp = "^\\d{3} ?\\d{2}$", message = "PSČ zadajte v tvare 949 01.")
+	@Pattern(regexp = "^$|^\\d{3} ?\\d{2}$", message = "PSČ zadajte v tvare 949 01.")
 	private String postalCode;
 
 	public ProfileDto() {
