@@ -32,3 +32,5 @@ build/
 *.log
 application-local.properties
 .env
+
+*.mwb.bak
