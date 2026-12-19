@@ -6,6 +6,7 @@ public class OrderHistoryDto {
 
 	private String statusLabel;
 	private LocalDateTime changedAt;
+	private String changedByName;
 
 	public OrderHistoryDto() {
 	}
@@ -24,6 +25,14 @@ public class OrderHistoryDto {
 
 	public void setChangedAt(LocalDateTime changedAt) {
 		this.changedAt = changedAt;
+	}
+
+	public String getChangedByName() {
+		return changedByName;
+	}
+
+	public void setChangedByName(String changedByName) {
+		this.changedByName = changedByName;
 	}
 
 }

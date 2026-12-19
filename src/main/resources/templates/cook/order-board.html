@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Objednávky')}"></head>
+<body>
+
+<a th:replace="~{fragments/layout :: skip}"></a>
+
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main id="obsah">
+	<div class="container page">
+		<div class="page-head">
+			<h1>Objednávky</h1>
+			<p class="board-meta" id="board-status"><span class="live-dot" aria-hidden="true"></span><span id="board-status-text">Prehľad sa obnovuje automaticky. Naposledy <time th:text="${#temporals.format(#temporals.createNow(), 'HH:mm:ss')}">12:00:00</time></span></p>
+		</div>
+
+		<p class="alert alert-success" role="status" th:if="${flashSuccess}" th:text="${flashSuccess}">Hotovo.</p>
+		<p class="alert alert-error" role="alert" th:if="${flashError}" th:text="${flashError}">Chyba.</p>
+
+		<div class="board-notice" id="board-notice" role="status" hidden>
+			<span id="board-notice-text"></span>
+			<button type="button" id="board-notice-close" aria-label="Zavrieť upozornenie">&times;</button>
+		</div>
+
+		<div id="order-board" th:attr="data-refresh-url=@{/kuchar/objednavky/obsah}" data-refresh-ms="8000">
+			<div th:replace="~{cook/order-board-parts :: board}"></div>
+		</div>
+	</div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<script th:src="@{/js/cook-board.js}" defer></script>
+
+</body>
+</html>

@@ -25,7 +25,10 @@
 					th:text="${label}">Nová</li>
 			</ol>
 		</section>
-		<p class="cancel-note" th:if="${order.cancelled}">Objednávka bola zrušená.</p>
+		<div class="cancel-note" th:if="${order.cancelled}">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg>
+			<p><strong>Zrušená objednávka</strong><span>Táto objednávka sa nebude pripravovať ani doručovať.</span></p>
+		</div>
 
 		<div class="order-layout">
 			<div>
@@ -88,6 +91,7 @@
 						<li th:each="h : ${order.history}">
 							<strong th:text="${h.statusLabel}">Nová</strong>
 							<time th:text="${#temporals.format(h.changedAt, 'd. M. yyyy, HH:mm')}">1. 12. 2026, 12:00</time>
+							<span class="timeline-who" th:text="${h.changedByName}">Meno Priezvisko</span>
 						</li>
 					</ol>
 					<form method="post" th:if="${order.canCancel}" th:action="@{/objednavky/{id}/zrusit(id=${order.id})}" onsubmit="return confirm('Naozaj chcete zrušiť túto objednávku?');">

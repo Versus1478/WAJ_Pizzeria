@@ -284,6 +284,8 @@ public class OrderService {
 			OrderHistoryDto entry = new OrderHistoryDto();
 			entry.setStatusLabel(h.getNewStatus().getLabel());
 			entry.setChangedAt(h.getCreatedAt());
+			User actor = h.getChangedBy();
+			entry.setChangedByName(actor == null ? "Systém" : actor.getFirstName() + " " + actor.getLastName());
 			return entry;
 		}).toList());
 		return dto;

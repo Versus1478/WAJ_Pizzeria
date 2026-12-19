@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div class="kitchen" th:fragment="board">
+	<div class="kitchen-tabs" role="group" aria-label="Filter objednávok">
+		<button type="button" data-filter="all" aria-pressed="true">Všetky <span th:classappend="${#lists.size(board.orders) == 0} ? 'is-zero'" th:text="${#lists.size(board.orders)}">5</span></button>
+		<button type="button" data-filter="new" aria-pressed="false">Nové <span th:classappend="${board.newCount == 0} ? 'is-zero'" th:text="${board.newCount}">2</span></button>
+		<button type="button" data-filter="mine" aria-pressed="false">Pripravujem <span th:classappend="${board.mineCount == 0} ? 'is-zero'" th:text="${board.mineCount}">1</span></button>
+		<button type="button" data-filter="other" aria-pressed="false">Ostatné <span th:classappend="${board.otherCount == 0} ? 'is-zero'" th:text="${board.otherCount}">2</span></button>
+	</div>
+
+	<div class="order-grid">
+		<div class="grid-empty" data-group="all" th:if="${#lists.isEmpty(board.orders)}">
+			<span class="grid-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+			<strong>V kuchyni je pokoj</strong>
+			<span>Keď zákazník objedná, objednávka sa tu objaví sama.</span>
+		</div>
+		<div class="grid-empty" data-group="new" th:if="${board.newCount == 0}">
+			<span class="grid-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+			<strong>Všetko prevzaté</strong>
+			<span>Nová objednávka sa tu zobrazí bez obnovenia stránky.</span>
+		</div>
+		<div class="grid-empty" data-group="mine" th:if="${board.mineCount == 0}">
+			<span class="grid-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+			<strong>Nič nepripravujete</strong>
+			<span>Prevezmite objednávku zo záložky Nové.</span>
+		</div>
+		<div class="grid-empty" data-group="other" th:if="${board.otherCount == 0}">
+			<span class="grid-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+			<strong>Ostatní kuchári sú voľní</strong>
+			<span>Žiadna iná objednávka sa nepripravuje ani nečaká na kuriéra.</span>
+		</div>
+
+		<article class="oc" th:each="o : ${board.orders}" th:classappend="${o.statusClass} + ' ' + ${o.urgency}" th:attr="data-group=${o.group}, data-order-id=${o.id}">
+			<header class="oc-head">
+				<div>
+					<h3 class="oc-title" th:text="'Objednávka #' + ${o.id}">Objednávka #8</h3>
+					<p class="oc-sub" th:text="${o.customerLabel} + ', ' + ${#temporals.format(o.createdAt, 'd. M. HH:mm')}">Ján N., 12. 12. 17:20</p>
+				</div>
+				<span class="oc-status" th:text="${o.statusLabel}">Nová</span>
+			</header>
+
+			<p class="oc-timer">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+				<span th:text="'Od objednania ' + ${o.waitLabel}">Od objednania 12 min</span>
+			</p>
+
+			<ul class="oc-items">
+				<li th:each="i : ${o.items}">
+					<img class="oc-thumb" th:if="${i.imageUrl != null}" th:src="@{${i.imageUrl}}" alt="" width="52" height="52" loading="lazy">
+					<span class="oc-thumb oc-thumb-empty" th:if="${i.imageUrl == null}" aria-hidden="true" th:text="${#strings.substring(i.pizzaName, 0, 1)}">M</span>
+					<span class="oc-item-text">
+						<strong th:text="${i.pizzaName}">Margherita</strong>
+						<span th:classappend="${i.sizeCode == 'large'} ? 'is-large'" th:text="${i.sizeLabel} + ', ' + ${i.diameterCm} + ' cm'">Stredná, 32 cm</span>
+					</span>
+					<span class="oc-qty" th:text="'× ' + ${i.quantity}">× 2</span>
+				</li>
+			</ul>
+
+			<p class="oc-note" th:if="${o.note != null}"><strong>Poznámka:</strong> <span th:text="${o.note}">Bez cibule.</span></p>
+
+			<footer class="oc-foot">
+				<span class="oc-count" th:text="${o.itemsLabel}">3 kusy</span>
+				<form method="post" th:if="${o.canTake}" th:action="@{/kuchar/objednavky/{id}/prevziat(id=${o.id})}">
+					<button class="btn" type="submit">Prevziať</button>
+				</form>
+				<form method="post" th:if="${o.canFinish}" th:action="@{/kuchar/objednavky/{id}/pripravena(id=${o.id})}">
+					<button class="btn btn-ready" type="submit">Hotovo</button>
+				</form>
+				<span class="oc-cook" th:if="${!o.canTake and !o.canFinish and o.cookLabel != null}" th:text="'Kuchár: ' + ${o.cookLabel}">Kuchár: Eva Horváthová</span>
+			</footer>
+		</article>
+	</div>
+</div>
+
+</body>
+</html>

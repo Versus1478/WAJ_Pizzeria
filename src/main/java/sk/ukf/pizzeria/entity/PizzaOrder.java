@@ -284,4 +284,13 @@ public class PizzaOrder {
 		entry.setOrder(this);
 	}
 
+	public void changeStatus(OrderStatus newStatus, User changedBy) {
+		OrderStatusHistory entry = new OrderStatusHistory();
+		entry.setOldStatus(this.status);
+		entry.setNewStatus(newStatus);
+		entry.setChangedBy(changedBy);
+		addHistory(entry);
+		this.status = newStatus;
+	}
+
 }
