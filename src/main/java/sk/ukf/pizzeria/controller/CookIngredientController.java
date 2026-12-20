@@ -79,6 +79,8 @@ public class CookIngredientController {
 				return "redirect:" + BASE_URL;
 			} catch (DuplicateNameException e) {
 				bindingResult.rejectValue("name", "duplicate", "Ingrediencia s týmto názvom už existuje.");
+			} catch (ResourceInUseException e) {
+				bindingResult.rejectValue("pizzaBase", "inUse", e.getMessage());
 			}
 		}
 		prepareForm(model, BASE_URL + "/" + id + "/upravit", true);

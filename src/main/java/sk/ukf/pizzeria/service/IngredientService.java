@@ -73,6 +73,13 @@ public class IngredientService {
 		if (ingredientRepository.existsByNameIgnoreCaseAndIdNot(name, id)) {
 			throw new DuplicateNameException(name);
 		}
+		if (ingredient.isPizzaBase() != form.isPizzaBase()) {
+			long used = pizzaRepository.countByIngredients_Id(id);
+			if (used > 0) {
+				throw new ResourceInUseException("Vlastnosť „Základ pizze“ nemožno zmeniť, ingrediencia sa používa v pizzách (počet: "
+						+ used + "). Každá pizza musí mať práve jeden základ.");
+			}
+		}
 		apply(ingredient, form, name);
 		try {
 			ingredientRepository.flush();

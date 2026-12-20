@@ -14,6 +14,7 @@ import sk.ukf.pizzeria.entity.PizzaSize;
 import sk.ukf.pizzeria.entity.PizzaSizeType;
 import sk.ukf.pizzeria.entity.Tag;
 import sk.ukf.pizzeria.exception.DuplicatePizzaNameException;
+import sk.ukf.pizzeria.exception.InvalidPizzaException;
 import sk.ukf.pizzeria.exception.ResourceNotFoundException;
 import sk.ukf.pizzeria.repository.IngredientRepository;
 import sk.ukf.pizzeria.repository.PizzaRepository;
@@ -134,6 +135,9 @@ public class PizzaManagementService {
 	}
 
 	private void apply(Pizza pizza, PizzaFormDto form) {
+		List<Ingredient> ingredients = loadIngredients(form.getIngredientIds());
+		List<Tag> tags = loadTags(form.getTagIds());
+
 		pizza.setDescription(form.getDescription().trim());
 		String imageUrl = form.getImageUrl() == null ? "" : form.getImageUrl().trim();
 		pizza.setImageUrl(imageUrl.isEmpty() ? null : imageUrl);
@@ -151,21 +155,32 @@ public class PizzaManagementService {
 			size.setPrice(row.getPrice().setScale(2, RoundingMode.HALF_UP));
 		}
 
-		Set<Long> ingredientIds = form.getIngredientIds();
+		pizza.getIngredients().clear();
+		pizza.getIngredients().addAll(ingredients);
+		pizza.getTags().clear();
+		pizza.getTags().addAll(tags);
+	}
+
+	private List<Ingredient> loadIngredients(Set<Long> ingredientIds) {
 		List<Ingredient> ingredients = ingredientRepository.findAllById(ingredientIds);
 		if (ingredients.size() != ingredientIds.size()) {
 			throw new ResourceNotFoundException("Niektorá ingrediencia neexistuje");
 		}
-		pizza.getIngredients().clear();
-		pizza.getIngredients().addAll(ingredients);
+		long bases = ingredients.stream().filter(Ingredient::isPizzaBase).count();
+		if (bases != 1) {
+			throw new InvalidPizzaException("ingredientIds",
+					"Pizza musí mať práve jeden základ, napríklad paradajkový alebo smotanový.");
+		}
+		return ingredients;
+	}
 
-		Set<Long> tagIds = form.getTagIds() == null ? new HashSet<>() : form.getTagIds();
-		List<Tag> tags = tagRepository.findAllById(tagIds);
-		if (tags.size() != tagIds.size()) {
+	private List<Tag> loadTags(Set<Long> tagIds) {
+		Set<Long> ids = tagIds == null ? new HashSet<>() : tagIds;
+		List<Tag> tags = tagRepository.findAllById(ids);
+		if (tags.size() != ids.size()) {
 			throw new ResourceNotFoundException("Niektorý štítok neexistuje");
 		}
-		pizza.getTags().clear();
-		pizza.getTags().addAll(tags);
+		return tags;
 	}
 
 	private PizzaSize findSize(Pizza pizza, PizzaSizeType type) {

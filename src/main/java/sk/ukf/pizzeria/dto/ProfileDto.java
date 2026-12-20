@@ -8,14 +8,16 @@ public class ProfileDto {
 
 	@NotBlank(message = "Zadajte meno.")
 	@Size(max = 128, message = "Meno môže mať najviac 128 znakov.")
+	@Pattern(regexp = "^\\s*$|^\\s*\\p{L}+([ '-]\\p{L}+)*\\s*$", message = "Meno môže obsahovať iba písmená, medzeru, pomlčku a apostrof.")
 	private String firstName;
 
 	@NotBlank(message = "Zadajte priezvisko.")
 	@Size(max = 128, message = "Priezvisko môže mať najviac 128 znakov.")
+	@Pattern(regexp = "^\\s*$|^\\s*\\p{L}+([ '-]\\p{L}+)*\\s*$", message = "Priezvisko môže obsahovať iba písmená, medzeru, pomlčku a apostrof.")
 	private String lastName;
 
 	@NotBlank(message = "Zadajte telefónne číslo.")
-	@Pattern(regexp = "^\\+?[0-9 ]{9,20}$", message = "Zadajte telefónne číslo v tvare +421 900 000 000.")
+	@Pattern(regexp = "^\\s*$|^\\+?[0-9 ]{9,20}$", message = "Zadajte telefónne číslo v tvare +421 900 000 000.")
 	private String phone;
 
 	@Size(max = 255, message = "Ulica môže mať najviac 255 znakov.")
@@ -24,7 +26,7 @@ public class ProfileDto {
 	@Size(max = 128, message = "Mesto môže mať najviac 128 znakov.")
 	private String city;
 
-	@Pattern(regexp = "^$|^\\d{3} ?\\d{2}$", message = "PSČ zadajte v tvare 949 01.")
+	@Pattern(regexp = "^\\s*$|^\\d{3} ?\\d{2}$", message = "PSČ zadajte v tvare 949 01.")
 	private String postalCode;
 
 	public ProfileDto() {

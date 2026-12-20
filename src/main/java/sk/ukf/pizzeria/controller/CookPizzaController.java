@@ -9,8 +9,10 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import sk.ukf.pizzeria.dto.PizzaFormDto;
+import sk.ukf.pizzeria.dto.PizzaSizeFormDto;
 import sk.ukf.pizzeria.entity.PizzaSizeType;
 import sk.ukf.pizzeria.exception.DuplicatePizzaNameException;
+import sk.ukf.pizzeria.exception.InvalidPizzaException;
 import sk.ukf.pizzeria.service.PizzaManagementService;
 
 @Controller
@@ -54,6 +56,8 @@ public class CookPizzaController {
 				return "redirect:" + LIST_URL + "?vytvorena";
 			} catch (DuplicatePizzaNameException e) {
 				bindingResult.rejectValue("name", "duplicate", "Pizza s týmto názvom už existuje.");
+			} catch (InvalidPizzaException e) {
+				bindingResult.rejectValue(e.getField(), "invalid", e.getMessage());
 			}
 		}
 		prepareForm(model, LIST_URL + "/nova", false);
@@ -79,6 +83,8 @@ public class CookPizzaController {
 				return "redirect:" + LIST_URL + "?upravena";
 			} catch (DuplicatePizzaNameException e) {
 				bindingResult.rejectValue("name", "duplicate", "Pizza s týmto názvom už existuje.");
+			} catch (InvalidPizzaException e) {
+				bindingResult.rejectValue(e.getField(), "invalid", e.getMessage());
 			}
 		}
 		prepareForm(model, LIST_URL + "/" + id + "/upravit", true);
@@ -100,6 +106,22 @@ public class CookPizzaController {
 	private void checkSizes(PizzaFormDto form, BindingResult bindingResult) {
 		if (form.getSizes() == null || form.getSizes().size() != PizzaSizeType.values().length) {
 			bindingResult.reject("sizes.invalid", "Neplatné údaje o veľkostiach.");
+			return;
+		}
+		for (int i = 1; i < form.getSizes().size(); i++) {
+			PizzaSizeFormDto smaller = form.getSizes().get(i - 1);
+			PizzaSizeFormDto bigger = form.getSizes().get(i);
+			String path = "sizes[" + i + "]";
+			if (smaller.getDiameterCm() != null && bigger.getDiameterCm() != null
+					&& bigger.getDiameterCm() <= smaller.getDiameterCm()
+					&& !bindingResult.hasFieldErrors(path + ".diameterCm")) {
+				bindingResult.rejectValue(path + ".diameterCm", "order", "Priemer musí byť väčší ako pri menšej veľkosti.");
+			}
+			if (smaller.getPrice() != null && bigger.getPrice() != null
+					&& bigger.getPrice().compareTo(smaller.getPrice()) <= 0
+					&& !bindingResult.hasFieldErrors(path + ".price")) {
+				bindingResult.rejectValue(path + ".price", "order", "Cena musí byť vyššia ako pri menšej veľkosti.");
+			}
 		}
 	}
 

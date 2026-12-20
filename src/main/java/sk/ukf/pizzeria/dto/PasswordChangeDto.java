@@ -10,8 +10,9 @@ public class PasswordChangeDto {
 	private String currentPassword;
 
 	@NotBlank(message = "Zadajte nové heslo.")
-	@Size(min = 8, max = 72, message = "Heslo musí mať 8 až 72 znakov.")
-	@Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d).*$", message = "Heslo musí obsahovať aspoň jedno písmeno a jedno číslo.")
+	@Size(max = 72, message = "Heslo musí mať 8 až 72 znakov.")
+	@Pattern(regexp = "^\\s*$|^.{8,}$", message = "Heslo musí mať 8 až 72 znakov.")
+	@Pattern(regexp = "^\\s*$|^(?=.*[A-Za-z])(?=.*\\d).*$", message = "Heslo musí obsahovať aspoň jedno písmeno a jedno číslo.")
 	private String newPassword;
 
 	@NotBlank(message = "Zopakujte nové heslo.")
