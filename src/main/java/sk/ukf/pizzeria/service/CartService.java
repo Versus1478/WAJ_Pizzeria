@@ -1,5 +1,6 @@
 package sk.ukf.pizzeria.service;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sk.ukf.pizzeria.dto.CartDto;
@@ -21,6 +22,7 @@ import java.util.Comparator;
 import java.util.List;
 
 @Service
+@PreAuthorize("hasRole('CUSTOMER')")
 public class CartService {
 
 	public static final int MAX_QUANTITY = 20;

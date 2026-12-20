@@ -1,6 +1,7 @@
 package sk.ukf.pizzeria.service;
 
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sk.ukf.pizzeria.dto.CourierBoardDto;
@@ -24,6 +25,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
+@PreAuthorize("hasRole('COURIER')")
 public class CourierOrderService {
 
 	private static final List<OrderStatus> BOARD_STATUSES = List.of(OrderStatus.READY, OrderStatus.DELIVERING);

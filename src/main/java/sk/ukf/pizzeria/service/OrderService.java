@@ -1,5 +1,6 @@
 package sk.ukf.pizzeria.service;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sk.ukf.pizzeria.dto.CheckoutDto;
@@ -30,6 +31,7 @@ import java.util.List;
 import java.util.Locale;
 
 @Service
+@PreAuthorize("hasRole('CUSTOMER')")
 public class OrderService {
 
 	private static final BigDecimal DISCOUNT_RATE = new BigDecimal("0.10");

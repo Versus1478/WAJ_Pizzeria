@@ -1,6 +1,7 @@
 package sk.ukf.pizzeria.service;
 
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sk.ukf.pizzeria.dto.CookBoardDto;
@@ -21,6 +22,7 @@ import java.util.List;
 import java.util.Locale;
 
 @Service
+@PreAuthorize("hasRole('COOK')")
 public class CookOrderService {
 
 	private static final List<OrderStatus> BOARD_STATUSES =

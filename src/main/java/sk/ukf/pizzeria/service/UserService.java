@@ -1,6 +1,7 @@
 package sk.ukf.pizzeria.service;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -68,6 +69,7 @@ public class UserService {
 		}
 	}
 
+	@PreAuthorize("isAuthenticated()")
 	@Transactional(readOnly = true)
 	public ProfileDto getProfile(Long userId) {
 		User user = loadUser(userId);
@@ -84,6 +86,7 @@ public class UserService {
 		return dto;
 	}
 
+	@PreAuthorize("isAuthenticated()")
 	@Transactional
 	public void updateProfile(Long userId, ProfileDto dto, boolean includeAddress) {
 		User user = loadUser(userId);
@@ -104,6 +107,7 @@ public class UserService {
 		}
 	}
 
+	@PreAuthorize("isAuthenticated()")
 	@Transactional
 	public void changePassword(Long userId, PasswordChangeDto dto) {
 		User user = loadUser(userId);

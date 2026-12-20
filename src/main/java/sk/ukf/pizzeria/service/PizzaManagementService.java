@@ -1,6 +1,7 @@
 package sk.ukf.pizzeria.service;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sk.ukf.pizzeria.dto.OptionDto;
@@ -28,6 +29,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
+@PreAuthorize("hasRole('COOK')")
 public class PizzaManagementService {
 
 	private static final PizzaSizeType[] SIZE_ORDER = PizzaSizeType.values();

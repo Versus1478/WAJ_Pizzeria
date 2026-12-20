@@ -1,6 +1,7 @@
 package sk.ukf.pizzeria.service;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sk.ukf.pizzeria.dto.IngredientAdminDto;
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 @Service
+@PreAuthorize("hasRole('COOK')")
 public class IngredientService {
 
 	private final IngredientRepository ingredientRepository;
