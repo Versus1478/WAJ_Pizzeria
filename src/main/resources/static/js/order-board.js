@@ -14,30 +14,6 @@ document.addEventListener('DOMContentLoaded', function () {
 	const baseTitle = document.title;
 
 	let knownIds = newOrderIds();
-	let filter = 'all';
-
-	function applyFilter() {
-		board.querySelectorAll('[data-filter]').forEach(function (button) {
-			button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
-		});
-		board.querySelectorAll('.order-grid [data-group]').forEach(function (item) {
-			const isMessage = item.classList.contains('grid-empty');
-			if (filter === 'all') {
-				item.hidden = isMessage && item.dataset.group !== 'all';
-			} else {
-				item.hidden = item.dataset.group !== filter;
-			}
-		});
-	}
-
-	board.addEventListener('click', function (event) {
-		const button = event.target.closest('[data-filter]');
-		if (button) {
-			filter = button.dataset.filter;
-			applyFilter();
-		}
-	});
-
 	let busy = false;
 	let lastOk = new Date().toLocaleTimeString('sk-SK');
 
@@ -55,8 +31,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
 	function showNotice(added) {
 		noticeText.textContent = added === 1
-			? 'Prišla nová objednávka.'
-			: 'Prišli nové objednávky: ' + added + '.';
+			? board.dataset.noticeOne || 'Prišla nová objednávka.'
+			: (board.dataset.noticeMany || 'Prišli nové objednávky: ') + added + '.';
 		notice.hidden = false;
 	}
 
@@ -95,7 +71,6 @@ document.addEventListener('DOMContentLoaded', function () {
 					return;
 				}
 				board.innerHTML = html;
-				applyFilter();
 				const currentIds = newOrderIds();
 				let added = 0;
 				currentIds.forEach(function (id) {
@@ -128,8 +103,6 @@ document.addEventListener('DOMContentLoaded', function () {
 		}
 	});
 
-	board.classList.add('has-filter');
-	applyFilter();
 	updateTitle(knownIds.size);
 	window.setInterval(refresh, interval);
 });

@@ -17,7 +17,6 @@ import sk.ukf.pizzeria.repository.UserRepository;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -40,29 +39,18 @@ public class CookOrderService {
 
 	@Transactional(readOnly = true)
 	public CookBoardDto getBoard(Long cookId) {
-		List<CookOrderDto> fresh = new ArrayList<>();
-		List<CookOrderDto> mine = new ArrayList<>();
-		List<CookOrderDto> others = new ArrayList<>();
+		CookBoardDto board = new CookBoardDto();
 		for (PizzaOrder order : orderRepository.findByStatusInOrderByCreatedAtAsc(BOARD_STATUSES)) {
 			CookOrderDto dto = toDto(order, cookId);
 			if (order.getStatus() == OrderStatus.NEW) {
 				dto.setGroup("new");
-				fresh.add(dto);
+				board.getNewOrders().add(dto);
 			} else if (dto.isCanFinish()) {
-				dto.setGroup("mine");
-				mine.add(dto);
+				board.getMine().add(dto);
 			} else {
-				dto.setGroup("other");
-				others.add(dto);
+				board.getOthers().add(dto);
 			}
 		}
-		CookBoardDto board = new CookBoardDto();
-		board.setNewCount(fresh.size());
-		board.setMineCount(mine.size());
-		board.setOtherCount(others.size());
-		board.getOrders().addAll(fresh);
-		board.getOrders().addAll(mine);
-		board.getOrders().addAll(others);
 		return board;
 	}
 
@@ -99,9 +87,14 @@ public class CookOrderService {
 		dto.setCreatedAt(order.getCreatedAt());
 		dto.setNote(order.getNote());
 		int itemCount = order.getItems().stream().mapToInt(OrderItem::getQuantity).sum();
-		dto.setItemCount(itemCount);
 		dto.setItemsLabel(itemCount + " " + (itemCount == 1 ? "kus" : itemCount < 5 ? "kusy" : "kusov"));
 		dto.setItems(order.getItems().stream().map(this::toItem).toList());
+		dto.setCustomerLabel(order.getCustomerFirstName() + " " + order.getCustomerLastName().charAt(0) + ".");
+		dto.setStep(switch (order.getStatus()) {
+			case NEW -> 0;
+			case IN_PREPARATION -> 1;
+			default -> 2;
+		});
 
 		User cook = order.getCook();
 		boolean mine = cook != null && cook.getId().equals(cookId);
@@ -115,19 +108,13 @@ public class CookOrderService {
 		} else {
 			dto.setUrgency(minutes >= LATE_MINUTES ? "wait-late" : minutes >= WARN_MINUTES ? "wait-warn" : "wait-ok");
 		}
-		dto.setCustomerLabel(order.getCustomerFirstName() + " " + order.getCustomerLastName().charAt(0) + ".");
 		if (order.getStatus() == OrderStatus.READY) {
-			dto.setStatusLabel("Čaká na kuriéra");
+			dto.setStatusLabel("Pripravená, čaká na kuriéra");
 		} else if (order.getStatus() == OrderStatus.IN_PREPARATION) {
-			dto.setStatusLabel("V príprave");
+			dto.setStatusLabel(mine ? "Pripravujete vy" : "Pripravuje " + dto.getCookLabel());
 		} else {
 			dto.setStatusLabel("Nová");
 		}
-		dto.setStatusClass(switch (order.getStatus()) {
-			case NEW -> "is-new";
-			case READY -> "is-ready";
-			default -> "is-progress";
-		});
 		dto.setCanTake(order.getStatus() == OrderStatus.NEW);
 		dto.setCanFinish(order.getStatus() == OrderStatus.IN_PREPARATION && mine);
 		return dto;
@@ -148,14 +135,13 @@ public class CookOrderService {
 
 	private String formatWait(long minutes) {
 		if (minutes < 1) {
-			return "menej ako 1 min";
+			return "teraz";
 		}
 		if (minutes < 60) {
 			return minutes + " min";
 		}
 		if (minutes < 24 * 60) {
-			long rest = minutes % 60;
-			return minutes / 60 + " h" + (rest == 0 ? "" : " " + rest + " min");
+			return minutes / 60 + " h";
 		}
 		return minutes / (24 * 60) + " d";
 	}

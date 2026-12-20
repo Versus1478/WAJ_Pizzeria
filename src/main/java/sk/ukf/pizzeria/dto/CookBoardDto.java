@@ -5,44 +5,35 @@ import java.util.List;
 
 public class CookBoardDto {
 
-	private List<CookOrderDto> orders = new ArrayList<>();
-	private int newCount;
-	private int mineCount;
-	private int otherCount;
+	private List<CookOrderDto> newOrders = new ArrayList<>();
+	private List<CookOrderDto> mine = new ArrayList<>();
+	private List<CookOrderDto> others = new ArrayList<>();
 
 	public CookBoardDto() {
 	}
 
-	public List<CookOrderDto> getOrders() {
-		return orders;
+	public List<CookOrderDto> getNewOrders() {
+		return newOrders;
 	}
 
-	public void setOrders(List<CookOrderDto> orders) {
-		this.orders = orders;
+	public void setNewOrders(List<CookOrderDto> newOrders) {
+		this.newOrders = newOrders;
 	}
 
-	public int getNewCount() {
-		return newCount;
+	public List<CookOrderDto> getMine() {
+		return mine;
 	}
 
-	public void setNewCount(int newCount) {
-		this.newCount = newCount;
+	public void setMine(List<CookOrderDto> mine) {
+		this.mine = mine;
 	}
 
-	public int getMineCount() {
-		return mineCount;
+	public List<CookOrderDto> getOthers() {
+		return others;
 	}
 
-	public void setMineCount(int mineCount) {
-		this.mineCount = mineCount;
-	}
-
-	public int getOtherCount() {
-		return otherCount;
-	}
-
-	public void setOtherCount(int otherCount) {
-		this.otherCount = otherCount;
+	public void setOthers(List<CookOrderDto> others) {
+		this.others = others;
 	}
 
 }

@@ -25,6 +25,7 @@
 			<a th:href="@{/}" th:classappend="${path == '/'} ? 'active'" th:attr="aria-current=${path == '/'} ? 'page'">Domov</a>
 			<a th:href="@{/ponuka}" th:classappend="${#strings.startsWith(path, '/ponuka')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/ponuka')} ? 'page'">Ponuka</a>
 			<a th:if="${currentUser != null and currentUser.hasRole('COOK')}" th:href="@{/kuchar/objednavky}" th:classappend="${#strings.startsWith(path, '/kuchar/objednavky')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/kuchar/objednavky')} ? 'page'">Objednávky</a>
+			<a th:if="${currentUser != null and currentUser.hasRole('COURIER')}" th:href="@{/kurier/objednavky}" th:classappend="${#strings.startsWith(path, '/kurier')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/kurier')} ? 'page'">Rozvoz</a>
 			<a th:if="${currentUser != null and currentUser.hasRole('COOK')}" th:href="@{/kuchar/pizzy}" th:classappend="${#strings.startsWith(path, '/kuchar') and !#strings.startsWith(path, '/kuchar/objednavky')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/kuchar') and !#strings.startsWith(path, '/kuchar/objednavky')} ? 'page'">Správa ponuky</a>
 			<a th:if="${currentUser != null and currentUser.hasRole('CUSTOMER')}" th:href="@{/objednavky}" th:classappend="${#strings.startsWith(path, '/objednavk')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/objednavk')} ? 'page'">Moje objednávky</a>
 		</nav>

@@ -16,7 +16,7 @@ import sk.ukf.pizzeria.service.CookOrderService;
 @RequestMapping("/kuchar/objednavky")
 public class CookOrderController {
 
-	private static final String BOARD_REDIRECT = "redirect:/kuchar/objednavky";
+	private static final String BOARD_REDIRECT = "redirect:/kuchar/objednavky#objednavka-";
 
 	private final CookOrderService cookOrderService;
 
@@ -46,7 +46,7 @@ public class CookOrderController {
 		} catch (OrderException e) {
 			redirectAttributes.addFlashAttribute("flashError", e.getMessage());
 		}
-		return BOARD_REDIRECT;
+		return BOARD_REDIRECT + id;
 	}
 
 	@PostMapping("/{id}/pripravena")
@@ -59,7 +59,7 @@ public class CookOrderController {
 		} catch (OrderException e) {
 			redirectAttributes.addFlashAttribute("flashError", e.getMessage());
 		}
-		return BOARD_REDIRECT;
+		return BOARD_REDIRECT + id;
 	}
 
 }

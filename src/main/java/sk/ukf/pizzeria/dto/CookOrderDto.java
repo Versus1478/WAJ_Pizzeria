@@ -9,14 +9,13 @@ public class CookOrderDto {
 	private Long id;
 	private LocalDateTime createdAt;
 	private String note;
-	private int itemCount;
 	private String itemsLabel;
+	private String customerLabel;
+	private int step;
 	private String waitLabel;
 	private String urgency;
-	private String customerLabel;
 	private String group;
 	private String statusLabel;
-	private String statusClass;
 	private List<OrderItemDto> items = new ArrayList<>();
 	private String cookLabel;
 	private boolean canTake;
@@ -49,20 +48,28 @@ public class CookOrderDto {
 		this.note = note;
 	}
 
-	public int getItemCount() {
-		return itemCount;
-	}
-
-	public void setItemCount(int itemCount) {
-		this.itemCount = itemCount;
-	}
-
 	public String getItemsLabel() {
 		return itemsLabel;
 	}
 
 	public void setItemsLabel(String itemsLabel) {
 		this.itemsLabel = itemsLabel;
+	}
+
+	public String getCustomerLabel() {
+		return customerLabel;
+	}
+
+	public void setCustomerLabel(String customerLabel) {
+		this.customerLabel = customerLabel;
+	}
+
+	public int getStep() {
+		return step;
+	}
+
+	public void setStep(int step) {
+		this.step = step;
 	}
 
 	public String getWaitLabel() {
@@ -81,14 +88,6 @@ public class CookOrderDto {
 		this.urgency = urgency;
 	}
 
-	public String getCustomerLabel() {
-		return customerLabel;
-	}
-
-	public void setCustomerLabel(String customerLabel) {
-		this.customerLabel = customerLabel;
-	}
-
 	public String getGroup() {
 		return group;
 	}
@@ -103,14 +102,6 @@ public class CookOrderDto {
 
 	public void setStatusLabel(String statusLabel) {
 		this.statusLabel = statusLabel;
-	}
-
-	public String getStatusClass() {
-		return statusClass;
-	}
-
-	public void setStatusClass(String statusClass) {
-		this.statusClass = statusClass;
 	}
 
 	public List<OrderItemDto> getItems() {
