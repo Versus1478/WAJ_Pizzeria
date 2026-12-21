@@ -69,7 +69,7 @@ public class OrderService {
 	@Transactional
 	public Long placeOrder(Long userId, CheckoutDto form) {
 		User user = loadUser(userId);
-		Cart cart = cartRepository.findByUserId(userId).orElse(null);
+		Cart cart = cartRepository.findByUserIdForUpdate(userId).orElse(null);
 		if (cart == null || cart.getItems().isEmpty()) {
 			throw new OrderException(null, "Košík je prázdny.");
 		}

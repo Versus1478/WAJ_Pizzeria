@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<article class="pizza-card" th:fragment="card(p, hiddenTag)">
+	<a class="pizza-card-photo" th:href="@{/ponuka/{slug}(slug=${p.slug})}">
+		<img th:if="${p.imageUrl != null}" th:src="@{${p.imageUrl}}" th:alt="'Pizza ' + ${p.name}" width="640" height="480" loading="lazy">
+		<span class="photo-placeholder" th:if="${p.imageUrl == null}">Fotografia pripravujeme</span>
+	</a>
+	<div class="pizza-card-body">
+		<h2><a th:href="@{/ponuka/{slug}(slug=${p.slug})}" th:text="${p.name}">Názov pizze</a></h2>
+		<ul class="tag-list" th:if="${!#lists.isEmpty(p.tags)}">
+			<th:block th:each="t : ${p.tags}">
+				<li th:unless="${t.slug == hiddenTag}" th:text="${t.name}">Štítok</li>
+			</th:block>
+		</ul>
+		<p class="pizza-card-text" th:text="${p.description}">Popis pizze</p>
+		<p class="pizza-card-footer">
+			<span class="price" th:if="${p.minPrice != null}">od <strong th:text="${#numbers.formatDecimal(p.minPrice, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">5,90 €</strong></span>
+			<a class="btn btn-small" th:href="@{/ponuka/{slug}(slug=${p.slug})}">Detail</a>
+		</p>
+	</div>
+</article>
+
+</body>
+</html>

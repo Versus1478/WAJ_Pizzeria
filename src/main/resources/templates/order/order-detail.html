@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sk" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Objednávka')}"></head>
+<head th:replace="~{fragments/layout :: head(${'Objednávka #' + order.id})}"></head>
 <body>
 
 <a th:replace="~{fragments/layout :: skip}"></a>
@@ -58,6 +58,9 @@
 						</div>
 					</dl>
 					<p class="receipt-total"><span>Spolu</span><strong th:text="${#numbers.formatDecimal(order.totalPrice, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">18,90 €</strong></p>
+					<form class="reorder" method="post" th:action="@{/objednavky/{id}/znova(id=${order.id})}">
+						<button class="btn" type="submit"><svg th:replace="~{fragments/icons :: repeat}"></svg>Objednať znova</button>
+					</form>
 				</div>
 
 				<div class="coupon" th:if="${order.discountCodeToShow != null}">

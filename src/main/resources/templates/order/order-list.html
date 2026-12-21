@@ -17,8 +17,10 @@
 		<p class="alert alert-success" role="status" th:if="${flashSuccess}" th:text="${flashSuccess}">Hotovo.</p>
 		<p class="alert alert-error" role="alert" th:if="${flashError}" th:text="${flashError}">Chyba.</p>
 
-		<div th:if="${#lists.isEmpty(orders)}">
-			<p class="empty-info">Zatiaľ ste si nič neobjednali.</p>
+		<div class="empty-state" th:if="${#lists.isEmpty(orders)}">
+			<svg th:replace="~{fragments/icons :: box}"></svg>
+			<h2>Zatiaľ žiadne objednávky</h2>
+			<p>Keď si niečo objednáte, uvidíte tu priebeh aj históriu.</p>
 			<a class="btn" th:href="@{/ponuka}">Vybrať pizzu</a>
 		</div>
 

@@ -17,12 +17,12 @@
 			<div class="detail-info">
 				<h1 th:text="${pizza.name}">Názov pizze</h1>
 
-				<ul class="tag-list" th:if="${!#lists.isEmpty(pizza.tags)}">
-					<li th:each="t : ${pizza.tags}"><a th:href="@{/ponuka(tag=${t.slug})}" th:text="${t.name}">Štítok</a></li>
+				<ul class="tag-list" th:if="${pizza.vegetarian or !#lists.isEmpty(pizza.tags)}">
+					<li class="tag-diet" th:if="${pizza.vegetarian}" th:text="${pizza.vegan} ? 'Vegánska pizza' : 'Vegetariánska pizza'">Vegetariánska pizza</li>
+					<th:block th:each="t : ${pizza.tags}">
+						<li th:unless="${(t.slug == 'vegetarianska' and pizza.vegetarian) or (t.slug == 'veganska' and pizza.vegan)}"><a th:href="@{/ponuka(tag=${t.slug})}" th:text="${t.name}">Štítok</a></li>
+					</th:block>
 				</ul>
-
-				<p class="diet" th:if="${pizza.vegan}">Vegánska pizza</p>
-				<p class="diet" th:if="${pizza.vegetarian and !pizza.vegan}">Vegetariánska pizza</p>
 
 				<p class="detail-description" th:text="${pizza.description}">Popis pizze</p>
 

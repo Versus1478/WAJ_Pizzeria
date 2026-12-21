@@ -15,7 +15,7 @@
 		</div>
 
 		<div class="checkout">
-			<form method="post" th:action="@{/objednavka}" th:object="${form}" novalidate>
+			<form method="post" th:action="@{/objednavka}" th:object="${form}" novalidate data-submit-once>
 				<p class="alert alert-error" role="alert" th:each="err : ${#fields.globalErrors()}" th:text="${err}">Chyba</p>
 
 				<section class="form-section">
@@ -84,7 +84,7 @@
 				</section>
 
 				<div class="form-actions">
-					<button class="btn" type="submit">Odoslať objednávku</button>
+					<button class="btn" type="submit" data-sending-text="Odosielam…">Odoslať objednávku</button>
 					<a th:href="@{/kosik}">Späť do košíka</a>
 				</div>
 			</form>
@@ -104,7 +104,7 @@
 						</li>
 					</ul>
 					<p class="receipt-total"><span>Spolu</span><strong th:text="${#numbers.formatDecimal(cart.total, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">23,60 €</strong></p>
-					<p class="field-hint">Zľavu započíta server pri odoslaní.</p>
+					<p class="field-hint">Zľavu z kódu odpočítame po odoslaní objednávky.</p>
 				</div>
 			</aside>
 		</div>

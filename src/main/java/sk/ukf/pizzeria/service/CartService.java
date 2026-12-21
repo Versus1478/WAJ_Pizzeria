@@ -5,15 +5,19 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sk.ukf.pizzeria.dto.CartDto;
 import sk.ukf.pizzeria.dto.CartItemDto;
+import sk.ukf.pizzeria.dto.ReorderResultDto;
 import sk.ukf.pizzeria.entity.Cart;
 import sk.ukf.pizzeria.entity.CartItem;
+import sk.ukf.pizzeria.entity.OrderItem;
 import sk.ukf.pizzeria.entity.Pizza;
+import sk.ukf.pizzeria.entity.PizzaOrder;
 import sk.ukf.pizzeria.entity.PizzaSize;
 import sk.ukf.pizzeria.entity.User;
 import sk.ukf.pizzeria.exception.CartException;
 import sk.ukf.pizzeria.exception.ResourceNotFoundException;
 import sk.ukf.pizzeria.repository.CartItemRepository;
 import sk.ukf.pizzeria.repository.CartRepository;
+import sk.ukf.pizzeria.repository.PizzaOrderRepository;
 import sk.ukf.pizzeria.repository.PizzaSizeRepository;
 import sk.ukf.pizzeria.repository.UserRepository;
 
@@ -31,15 +35,18 @@ public class CartService {
 	private final CartItemRepository cartItemRepository;
 	private final PizzaSizeRepository pizzaSizeRepository;
 	private final UserRepository userRepository;
+	private final PizzaOrderRepository pizzaOrderRepository;
 
 	public CartService(CartRepository cartRepository,
 					   CartItemRepository cartItemRepository,
 					   PizzaSizeRepository pizzaSizeRepository,
-					   UserRepository userRepository) {
+					   UserRepository userRepository,
+					   PizzaOrderRepository pizzaOrderRepository) {
 		this.cartRepository = cartRepository;
 		this.cartItemRepository = cartItemRepository;
 		this.pizzaSizeRepository = pizzaSizeRepository;
 		this.userRepository = userRepository;
+		this.pizzaOrderRepository = pizzaOrderRepository;
 	}
 
 	@Transactional(readOnly = true)
@@ -95,6 +102,49 @@ public class CartService {
 	}
 
 	@Transactional
+	public ReorderResultDto reorder(Long userId, Long orderId) {
+		PizzaOrder order = pizzaOrderRepository.findByIdAndCustomerId(orderId, userId)
+				.orElseThrow(() -> new ResourceNotFoundException("Objednávka neexistuje: " + orderId));
+
+		ReorderResultDto result = new ReorderResultDto();
+		Cart cart = getOrCreateCart(userId);
+		for (OrderItem orderItem : order.getItems()) {
+			PizzaSize size = orderItem.getPizzaSize();
+			if (size == null || !size.getPizza().isActive()) {
+				if (!result.getUnavailable().contains(orderItem.getPizzaName())) {
+					result.getUnavailable().add(orderItem.getPizzaName());
+				}
+				continue;
+			}
+
+			CartItem cartItem = cart.getItems().stream()
+					.filter(i -> i.getPizzaSize().getId().equals(size.getId()))
+					.findFirst()
+					.orElse(null);
+			int current = cartItem == null ? 0 : cartItem.getQuantity();
+			int quantity = Math.min(orderItem.getQuantity(), MAX_QUANTITY - current);
+			if (quantity < orderItem.getQuantity()) {
+				result.setLimited(true);
+			}
+			if (quantity <= 0) {
+				continue;
+			}
+
+			if (cartItem == null) {
+				cartItem = new CartItem();
+				cartItem.setPizzaSize(size);
+				cartItem.setQuantity(quantity);
+				cart.addItem(cartItem);
+				cartItemRepository.save(cartItem);
+			} else {
+				cartItem.setQuantity(current + quantity);
+			}
+			result.setAddedQuantity(result.getAddedQuantity() + quantity);
+		}
+		return result;
+	}
+
+	@Transactional
 	public void updateQuantity(Long userId, Long itemId, int quantity) {
 		checkQuantity(quantity);
 		CartItem item = loadOwnItem(userId, itemId);
@@ -106,8 +156,8 @@ public class CartService {
 
 	@Transactional
 	public void removeItem(Long userId, Long itemId) {
-		CartItem item = loadOwnItem(userId, itemId);
-		item.getCart().getItems().remove(item);
+		cartItemRepository.findByIdAndCartUserId(itemId, userId)
+				.ifPresent(item -> item.getCart().getItems().remove(item));
 	}
 
 	private CartItem loadOwnItem(Long userId, Long itemId) {

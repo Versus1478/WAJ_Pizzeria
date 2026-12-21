@@ -7,6 +7,7 @@
 	<link rel="icon" type="image/webp" th:href="@{/images/logo.webp}">
 	<link rel="stylesheet" th:href="@{/css/style.css}">
 	<script th:src="@{/js/password-toggle.js}" defer></script>
+	<script th:src="@{/js/forms.js}" defer></script>
 </head>
 <body>
 
@@ -27,7 +28,7 @@
 			<a th:if="${currentUser != null and currentUser.hasRole('COOK')}" th:href="@{/kuchar/objednavky}" th:classappend="${#strings.startsWith(path, '/kuchar/objednavky')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/kuchar/objednavky')} ? 'page'">Objednávky</a>
 			<a th:if="${currentUser != null and currentUser.hasRole('COURIER')}" th:href="@{/kurier/objednavky}" th:classappend="${#strings.startsWith(path, '/kurier')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/kurier')} ? 'page'">Rozvoz</a>
 			<a th:if="${currentUser != null and currentUser.hasRole('COOK')}" th:href="@{/kuchar/pizzy}" th:classappend="${#strings.startsWith(path, '/kuchar') and !#strings.startsWith(path, '/kuchar/objednavky')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/kuchar') and !#strings.startsWith(path, '/kuchar/objednavky')} ? 'page'">Správa ponuky</a>
-			<a th:if="${currentUser != null and currentUser.hasRole('CUSTOMER')}" th:href="@{/objednavky}" th:classappend="${#strings.startsWith(path, '/objednavk')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/objednavk')} ? 'page'">Moje objednávky</a>
+			<a th:if="${currentUser != null and currentUser.hasRole('CUSTOMER')}" th:href="@{/objednavky}" th:classappend="${#strings.startsWith(path, '/objednavky')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/objednavky')} ? 'page'">Moje objednávky</a>
 		</nav>
 		<div class="header-account" th:with="path=${currentPath ?: ''}">
 			<a class="cart-link" th:if="${currentUser != null and currentUser.hasRole('CUSTOMER')}" th:href="@{/kosik}" th:classappend="${#strings.startsWith(path, '/kosik')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/kosik')} ? 'page', aria-label=${cartCount != null and cartCount > 0} ? 'Košík, ' + ${cartCount} + ' ks' : 'Košík'">
@@ -35,7 +36,7 @@
 				<span>Košík</span>
 				<span class="cart-count" aria-hidden="true" th:if="${cartCount != null and cartCount > 0}" th:text="${cartCount}">2</span>
 			</a>
-			<a class="nav-user" th:if="${currentUser != null}" th:href="@{/profil}" th:classappend="${#strings.startsWith(path, '/profil')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/profil')} ? 'page'">
+			<a class="nav-user" th:if="${currentUser != null}" th:href="@{/profil}" th:title="${currentUser.displayName}" th:classappend="${#strings.startsWith(path, '/profil')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/profil')} ? 'page'">
 				<span class="avatar avatar-sm" aria-hidden="true" th:text="${currentUser.initials}">JN</span>
 				<span class="nav-user-name" th:text="${currentUser.displayName}">Meno Priezvisko</span>
 			</a>

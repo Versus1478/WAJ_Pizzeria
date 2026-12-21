@@ -22,6 +22,8 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class PizzaService {
 
+	public static final String RECOMMENDED_TAG = "odporucame";
+
 	private final PizzaRepository pizzaRepository;
 	private final TagRepository tagRepository;
 
@@ -46,6 +48,13 @@ public class PizzaService {
 		}
 
 		return pizzas.stream().map(this::toSummary).toList();
+	}
+
+	public List<PizzaSummaryDto> findRecommended(int limit) {
+		return pizzaRepository.findByDeletedAtIsNullAndTags_SlugOrderByNameAsc(RECOMMENDED_TAG).stream()
+				.limit(limit)
+				.map(this::toSummary)
+				.toList();
 	}
 
 	public PizzaDetailDto getBySlug(String slug) {

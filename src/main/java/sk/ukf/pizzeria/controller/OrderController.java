@@ -14,12 +14,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import sk.ukf.pizzeria.dto.CartDto;
 import sk.ukf.pizzeria.dto.CheckoutDto;
 import sk.ukf.pizzeria.dto.OrderSummaryDto;
+import sk.ukf.pizzeria.dto.ReorderResultDto;
 import sk.ukf.pizzeria.entity.PaymentMethod;
 import sk.ukf.pizzeria.exception.OrderException;
 import sk.ukf.pizzeria.security.AppUserDetails;
 import sk.ukf.pizzeria.service.CartService;
 import sk.ukf.pizzeria.service.OrderService;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
@@ -112,6 +114,36 @@ public class OrderController {
 			redirectAttributes.addFlashAttribute("flashError", e.getMessage());
 		}
 		return "redirect:/objednavky/" + id;
+	}
+
+	@PostMapping("/objednavky/{id}/znova")
+	public String reorder(@AuthenticationPrincipal AppUserDetails user,
+						  @PathVariable("id") Long id,
+						  RedirectAttributes redirectAttributes) {
+		ReorderResultDto result = cartService.reorder(user.getId(), id);
+
+		List<String> problems = new ArrayList<>();
+		if (!result.getUnavailable().isEmpty()) {
+			problems.add("Tieto pizze už nie sú v ponuke: " + String.join(", ", result.getUnavailable()) + ".");
+		}
+		if (result.isLimited()) {
+			problems.add("Niektoré množstvá sme znížili, jedna položka môže mať v košíku najviac "
+					+ CartService.MAX_QUANTITY + " ks.");
+		}
+		if (!problems.isEmpty()) {
+			redirectAttributes.addFlashAttribute("flashError", String.join(" ", problems));
+		}
+
+		if (result.getAddedQuantity() == 0) {
+			if (problems.isEmpty()) {
+				redirectAttributes.addFlashAttribute("flashError", "Z tejto objednávky sa nedá nič pridať do košíka.");
+			}
+			return "redirect:/objednavky/" + id;
+		}
+
+		redirectAttributes.addFlashAttribute("flashSuccess", "Pizze z objednávky č. " + id
+				+ " sú v košíku. Ceny zodpovedajú aktuálnej ponuke.");
+		return CART_REDIRECT;
 	}
 
 	private boolean isActive(OrderSummaryDto order) {
