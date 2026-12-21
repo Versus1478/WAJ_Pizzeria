@@ -40,21 +40,17 @@
 
 	<section class="home-section" th:if="${currentUser == null or currentUser.hasRole('CUSTOMER')}">
 		<div class="container">
-			<div class="promo-wrap">
-				<div class="promo">
-					<p class="promo-stub">
-						<span class="promo-value">−10 %</span>
-						<span class="promo-label">na ďalšiu objednávku</span>
-					</p>
-					<div class="promo-body">
-						<div>
-							<h2>Každá ďalšia pizza lacnejšia</h2>
-							<p>Po doručení objednávky dostanete jednorazový kód. Zadáte ho pri ďalšom nákupe a cena klesne o 10 %.</p>
-						</div>
+			<div class="promo">
+				<div class="promo-text">
+					<p class="promo-value">−10 %</p>
+					<h2>Každá ďalšia pizza lacnejšia</h2>
+					<p>Po doručení dostanete jednorazový kód na ďalší nákup.</p>
+					<div class="promo-actions">
 						<a class="btn" th:if="${currentUser == null}" th:href="@{/registracia}">Vytvoriť účet</a>
 						<a class="btn" th:unless="${currentUser == null}" th:href="@{/ponuka}">Objednať pizzu</a>
 					</div>
 				</div>
+				<span class="pizza-round promo-photo"><img th:src="@{/images/pizzas/mexicana.webp}" alt="" width="640" height="480"></span>
 			</div>
 		</div>
 	</section>
