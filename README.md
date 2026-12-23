@@ -43,17 +43,22 @@ V phpMyAdmin alebo MySQL Workbench otvorte súbor a spustite ho bez predchádzaj
 mysql --default-character-set=utf8mb4 -h 127.0.0.1 -P 8889 -u root -p -e "source database/db_full.sql"
 ```
 
-Port upravte podľa svojho servera. Rovnaký výsledok dá import `database/create_script.sql` a po ňom `database/demo_data.sql`.
+Port `8889` platí pre MAMP v macOS, na väčšine ostatných serverov je to `3306`. Rovnaký výsledok dá import `database/create_script.sql` a po ňom `database/demo_data.sql`.
 
 ### Krok 2: pripojenie k databáze
 
-Projekt je nastavený na MAMP v macOS: port `8889`, používateľ `root`, heslo `root`. Pri inom serveri zmeňte v súbore `src/main/resources/application.properties` tieto hodnoty:
+Projekt je nastavený na MAMP v macOS. Pri inom serveri upravte súbor `src/main/resources/application.properties`. Zvyčajné hodnoty:
 
-| Vlastnosť | Čo zmeniť |
-|---|---|
-| `spring.datasource.url` | port za `localhost:`, pri bežnej inštalácii MySQL je to `3306` |
-| `spring.datasource.username` | používateľ databázy |
-| `spring.datasource.password` | jeho heslo, ak žiadne nemá, nechajte hodnotu prázdnu |
+| Server | Port | Používateľ | Heslo |
+|---|---|---|---|
+| MAMP v macOS (predvolené) | `8889` | `root` | `root` |
+| MAMP vo Windows | `3306` | `root` | `root` |
+| MySQL Server | `3306` | `root` | zvolené pri inštalácii |
+| XAMPP | `3306` | `root` | prázdne |
+
+Port sa mení v `spring.datasource.url` za textom `localhost:`, prihlasovacie údaje v `spring.datasource.username` a `spring.datasource.password`.
+
+XAMPP obsahuje MariaDB namiesto MySQL a aplikácia na ňom nebola overená, preto odporúčam MySQL 8.
 
 ### Krok 3: aplikácia
 
