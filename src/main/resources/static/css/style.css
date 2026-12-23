@@ -1923,6 +1923,7 @@ a {
 		order: 3;
 		display: grid;
 		flex: 0 0 100%;
+		justify-content: stretch;
 		gap: 0;
 		margin-top: 4px;
 		padding: 6px 0;
