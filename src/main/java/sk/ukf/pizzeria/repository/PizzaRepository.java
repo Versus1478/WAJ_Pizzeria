@@ -9,8 +9,6 @@ import java.util.Optional;
 
 public interface PizzaRepository extends JpaRepository<Pizza, Long> {
 
-	Optional<Pizza> findBySlug(String slug);
-
 	Optional<Pizza> findBySlugAndDeletedAtIsNull(String slug);
 
 	boolean existsBySlug(String slug);

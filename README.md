@@ -130,9 +130,13 @@ Viac rolí naraz sa najľahšie skúša v dvoch prehliadačoch alebo v anonymnom
 
 ## 4. Pravidlá objednávky
 
-```
-Nová → V príprave → Pripravená → Na rozvoze → Doručená
-  └──→ Zrušená
+```mermaid
+flowchart LR
+    A([Nová]) -->|kuchár prevezme| B([V príprave])
+    B -->|kuchár dokončí| C([Pripravená])
+    C -->|kuriér prevezme| D([Na rozvoze])
+    D -->|kuriér odovzdá| E([Doručená])
+    A -->|zákazník zruší| F([Zrušená])
 ```
 
 - Kuchár prevezme novú objednávku a dokončiť ju môže len on. Rovnako to platí pre kuriéra a doručenie.
@@ -141,19 +145,58 @@ Nová → V príprave → Pripravená → Na rozvoze → Doručená
 - Po doručení získa zákazník jednorazový kód na zľavu 10 %. Platí len pre jeho účet.
 - Platí sa pri prevzatí, v hotovosti alebo kartou.
 
-## 5. Štruktúra projektu
+## 5. Databáza
 
-| Umiestnenie | Obsah |
+![E-R diagram databázy](database/erd.png)
+
+Databáza má 15 tabuliek, z toho 3 spojovacie (`user_role`, `pizza_ingredient`, `pizza_tag`).
+
+| Súbor | Obsah |
 |---|---|
 | `database/create_script.sql` | tabuľky bez dát |
 | `database/demo_data.sql` | demo dáta |
 | `database/db_full.sql` | tabuľky aj demo dáta |
-| `database/erd.png`, `database/pizzeria.mwb` | E-R diagram a jeho model pre MySQL Workbench |
-| `controller` | spracovanie požiadaviek a výber šablóny |
-| `service` | biznis pravidlá, transakcie a kontrola oprávnení |
-| `repository` | prístup k databáze cez Spring Data JPA |
-| `entity`, `dto` | mapovanie tabuliek a objekty pre formuláre a zobrazenie |
-| `config`, `security`, `advice`, `exception` | zabezpečenie, prihlásený používateľ a spracovanie chýb |
-| `src/main/resources/templates`, `static` | šablóny Thymeleaf, štýly, skripty a obrázky |
+| `database/erd.png` | diagram v plnej veľkosti |
+| `database/pizzeria.mwb` | model pre MySQL Workbench |
 
-Balíky Javy sú v `src/main/java/sk/ukf/pizzeria`.
+Niekoľko rozhodnutí v návrhu:
+
+- **Kópia údajov v objednávke.** `order_item` má vlastný názov, veľkosť a cenu, `orders` vlastné meno, kontakt a adresu. Úprava pizze alebo profilu preto starú objednávku nezmení.
+- **Vyradenie namiesto zmazania.** Pizza dostane čas v stĺpci `deleted_at`. Z ponuky zmizne, väzby na objednávky ostanú a dá sa vrátiť späť.
+- **Pravidlá aj v databáze.** `CHECK` stráži kladné ceny, množstvo 1 až 20 a súčet objednávky. `UNIQUE` na stĺpci `used_discount_code` nedovolí použiť zľavový kód dvakrát.
+
+## 6. Architektúra
+
+```mermaid
+flowchart LR
+    P[Prehliadač] --> S[Spring Security]
+    S --> C[Controller]
+    C -->|DTO| V[Service]
+    V -->|entity| R[Repository]
+    R --> D[(MySQL)]
+    C --> T[Thymeleaf]
+    T --> P
+```
+
+- **Controller** prijme požiadavku, skontroluje formulárové DTO a vyberie šablónu.
+- **Service** obsahuje biznis pravidlá, transakcie a prevod medzi entitami a DTO. Roly overuje anotáciou `@PreAuthorize`, nezávisle od pravidiel pre URL.
+- **Repository** pristupuje k databáze cez Spring Data JPA.
+
+Pri odoslaní objednávky sa košík v databáze zamkne, takže dve súčasné odoslania nevytvoria dve objednávky. Rovnako si jednu objednávku nemôžu prevziať dvaja kuchári ani dvaja kuriéri.
+
+## 7. Kde čo nájsť
+
+Triedy sú v `src/main/java/sk/ukf/pizzeria`, šablóny v `src/main/resources/templates`.
+
+| Oblasť | Hlavné súbory |
+|---|---|
+| Prihlásenie, roly, CSRF | `SecurityConfig`, `AppUserDetailsService` |
+| Registrácia, profil, heslo | `AuthController`, `ProfileController`, `UserService` |
+| Ponuka, vyhľadávanie, detail | `MenuController`, `PizzaService`, `PizzaRepository` |
+| Správa pizze, ingrediencií a štítkov | `PizzaManagementService`, `IngredientService`, `TagService` |
+| Košík a opakovanie objednávky | `CartController`, `CartService` |
+| Objednávka, výpočet ceny, zľavový kód | `OrderController`, `OrderService` |
+| Práca kuchára a kuriéra | `CookOrderService`, `CourierOrderService` |
+| Obnova prehľadu bez načítania stránky | `static/js/order-board.js` |
+| História stavov | `OrderStatusHistory`, `order/order-detail.html` |
+| Chybové stránky | `GlobalExceptionHandler`, `error/` |

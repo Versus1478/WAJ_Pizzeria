@@ -14,7 +14,6 @@ import java.util.Optional;
 public interface PizzaOrderRepository extends JpaRepository<PizzaOrder, Long> {
 
 	List<PizzaOrder> findByCustomerIdOrderByCreatedAtDesc(Long customerId);
-	List<PizzaOrder> findByStatusOrderByCreatedAtAsc(OrderStatus status);
 	List<PizzaOrder> findByStatusInOrderByCreatedAtAsc(Collection<OrderStatus> statuses);
 
 	Optional<PizzaOrder> findByIdAndCustomerId(Long id, Long customerId);

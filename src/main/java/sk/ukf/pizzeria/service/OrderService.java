@@ -68,11 +68,11 @@ public class OrderService {
 
 	@Transactional
 	public Long placeOrder(Long userId, CheckoutDto form) {
-		User user = loadUser(userId);
 		Cart cart = cartRepository.findByUserIdForUpdate(userId).orElse(null);
 		if (cart == null || cart.getItems().isEmpty()) {
 			throw new OrderException(null, "Košík je prázdny.");
 		}
+		User user = loadUser(userId);
 
 		PizzaOrder order = new PizzaOrder();
 		order.setCustomer(user);

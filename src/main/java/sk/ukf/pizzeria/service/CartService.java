@@ -77,13 +77,13 @@ public class CartService {
 	public void addItem(Long userId, Long pizzaSizeId, int quantity) {
 		checkQuantity(quantity);
 
+		Cart cart = getOrCreateCart(userId);
 		PizzaSize size = pizzaSizeRepository.findById(pizzaSizeId)
 				.orElseThrow(() -> new ResourceNotFoundException("Veľkosť pizze neexistuje: " + pizzaSizeId));
 		if (!size.getPizza().isActive()) {
 			throw new CartException("Táto pizza už nie je v ponuke.");
 		}
 
-		Cart cart = getOrCreateCart(userId);
 		CartItem existing = cartItemRepository.findByCartIdAndPizzaSizeId(cart.getId(), pizzaSizeId).orElse(null);
 		if (existing == null) {
 			CartItem item = new CartItem();
@@ -103,11 +103,11 @@ public class CartService {
 
 	@Transactional
 	public ReorderResultDto reorder(Long userId, Long orderId) {
+		Cart cart = getOrCreateCart(userId);
 		PizzaOrder order = pizzaOrderRepository.findByIdAndCustomerId(orderId, userId)
 				.orElseThrow(() -> new ResourceNotFoundException("Objednávka neexistuje: " + orderId));
 
 		ReorderResultDto result = new ReorderResultDto();
-		Cart cart = getOrCreateCart(userId);
 		for (OrderItem orderItem : order.getItems()) {
 			PizzaSize size = orderItem.getPizzaSize();
 			if (size == null || !size.getPizza().isActive()) {
@@ -147,6 +147,7 @@ public class CartService {
 	@Transactional
 	public void updateQuantity(Long userId, Long itemId, int quantity) {
 		checkQuantity(quantity);
+		cartRepository.findByUserIdForUpdate(userId);
 		CartItem item = loadOwnItem(userId, itemId);
 		if (!item.getPizzaSize().getPizza().isActive()) {
 			throw new CartException("Táto pizza už nie je v ponuke, môžete ju iba odstrániť.");
@@ -156,6 +157,7 @@ public class CartService {
 
 	@Transactional
 	public void removeItem(Long userId, Long itemId) {
+		cartRepository.findByUserIdForUpdate(userId);
 		cartItemRepository.findByIdAndCartUserId(itemId, userId)
 				.ifPresent(item -> item.getCart().getItems().remove(item));
 	}
@@ -166,7 +168,7 @@ public class CartService {
 	}
 
 	private Cart getOrCreateCart(Long userId) {
-		return cartRepository.findByUserId(userId).orElseGet(() -> {
+		return cartRepository.findByUserIdForUpdate(userId).orElseGet(() -> {
 			User user = userRepository.findById(userId)
 					.orElseThrow(() -> new ResourceNotFoundException("Používateľ neexistuje: " + userId));
 			Cart cart = new Cart();

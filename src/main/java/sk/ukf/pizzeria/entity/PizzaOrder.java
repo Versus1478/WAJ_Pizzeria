@@ -78,7 +78,7 @@ public class PizzaOrder {
 	private List<OrderItem> items = new ArrayList<>();
 
 	@OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
-	@OrderBy("createdAt ASC")
+	@OrderBy("createdAt ASC, id ASC")
 	private List<OrderStatusHistory> history = new ArrayList<>();
 
 	@Column(name = "created_at", insertable = false, updatable = false)
