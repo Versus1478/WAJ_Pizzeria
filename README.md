@@ -19,9 +19,13 @@ Webová aplikácia na objednávanie pizze s rozhraním pre zákazníka, kuchára
 |---|---|
 | ![Košík zákazníka](docs/screenshots/cart.jpg) | ![Detail doručenej objednávky](docs/screenshots/order-detail.jpg) |
 
-| Prehľad kuchára | Kuriér na mobile |
-|---|---|
-| <img src="docs/screenshots/cook-orders.jpg" alt="Prehľad objednávok pre kuchára" width="620"> | <img src="docs/screenshots/courier-mobile.jpg" alt="Rozvoz na obrazovke telefónu" width="200"> |
+**Prehľad kuchára**, obnovuje sa sám každých 8 sekúnd:
+
+![Prehľad objednávok pre kuchára](docs/screenshots/cook-orders.jpg)
+
+**Na mobile**, pre zákazníka aj kuriéra:
+
+![Detail pizze, stav objednávky a rozvoz na telefóne](docs/screenshots/mobile.jpg)
 
 ## 1. Spustenie
 
