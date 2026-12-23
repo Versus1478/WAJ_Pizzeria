@@ -151,7 +151,7 @@ CREATE TABLE orders (
     delivery_postal_code  VARCHAR(10)    NOT NULL,
     payment_method        ENUM ('CASH', 'CARD') NOT NULL DEFAULT 'CASH',
     note                  VARCHAR(500)   NULL,
-    subtotal             DECIMAL(10, 2) NOT NULL,
+    subtotal              DECIMAL(10, 2) NOT NULL,
     discount_amount       DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
     total_price           DECIMAL(10, 2) NOT NULL,
     discount_code         VARCHAR(16)    NOT NULL,

@@ -151,7 +151,7 @@ CREATE TABLE orders (
     delivery_postal_code  VARCHAR(10)    NOT NULL,
     payment_method        ENUM ('CASH', 'CARD') NOT NULL DEFAULT 'CASH',
     note                  VARCHAR(500)   NULL,
-    subtotal             DECIMAL(10, 2) NOT NULL,
+    subtotal              DECIMAL(10, 2) NOT NULL,
     discount_amount       DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
     total_price           DECIMAL(10, 2) NOT NULL,
     discount_code         VARCHAR(16)    NOT NULL,
@@ -202,6 +202,7 @@ CREATE TABLE order_status_history (
 
 USE pizzeria;
 SET NAMES utf8mb4;
+SET @import_time = NOW();
 
 INSERT INTO role (id, name) VALUES
     (1, 'CUSTOMER'),
@@ -408,10 +409,10 @@ INSERT INTO orders (id, customer_id, cook_id, courier_id, status, customer_first
     (2, 2, 4, 6, 'DELIVERED', 'Mária', 'Kováčová', 'zakaznik2@pizzeria.sk', '+421 900 111 002', 'Mostná 5', 'Nitra', '949 01', 'CARD', 'Zvonček nefunguje, prosím zavolajte.', 29.20, 0.00, 29.20, 'ZLAVA-Q4W8R1', NULL, '2026-11-22 18:30:00', '2026-11-22 19:35:00'),
     (3, 1, 3, 6, 'DELIVERED', 'Ján', 'Novák', 'zakaznik1@pizzeria.sk', '+421 900 111 001', 'Štúrova 12', 'Nitra', '949 01', 'CARD', NULL, 21.00, 2.10, 18.90, 'ZLAVA-B5N3T6', 'ZLAVA-J7K2M9', '2026-12-01 19:05:00', '2026-12-01 20:10:00'),
     (4, 2, NULL, NULL, 'CANCELLED', 'Mária', 'Kováčová', 'zakaznik2@pizzeria.sk', '+421 900 111 002', 'Mostná 5', 'Nitra', '949 01', 'CASH', NULL, 10.60, 0.00, 10.60, 'ZLAVA-C2D9X7', NULL, '2026-12-03 13:15:00', '2026-12-03 13:27:00'),
-    (5, 2, 4, 5, 'DELIVERING', 'Mária', 'Kováčová', 'zakaznik2@pizzeria.sk', '+421 900 111 002', 'Mostná 5', 'Nitra', '949 01', 'CASH', NULL, 19.20, 0.00, 19.20, 'ZLAVA-F8H1L4', NULL, '2026-12-12 15:20:00', '2026-12-12 15:55:00'),
-    (6, 1, 3, NULL, 'READY', 'Ján', 'Novák', 'zakaznik1@pizzeria.sk', '+421 900 111 001', 'Štúrova 12', 'Nitra', '949 01', 'CARD', NULL, 19.00, 0.00, 19.00, 'ZLAVA-G3P7S2', NULL, '2026-12-12 15:50:00', '2026-12-12 16:15:00'),
-    (7, 2, 4, NULL, 'IN_PREPARATION', 'Mária', 'Kováčová', 'zakaznik2@pizzeria.sk', '+421 900 111 002', 'Mostná 5', 'Nitra', '949 01', 'CASH', NULL, 19.30, 0.00, 19.30, 'ZLAVA-K6V2Y9', NULL, '2026-12-12 16:05:00', '2026-12-12 16:10:00'),
-    (8, 1, NULL, NULL, 'NEW', 'Ján', 'Novák', 'zakaznik1@pizzeria.sk', '+421 900 111 001', 'Štúrova 12', 'Nitra', '949 01', 'CASH', 'Bez cibule, prosím.', 20.30, 0.00, 20.30, 'ZLAVA-M1Z5A8', NULL, '2026-12-12 16:20:00', '2026-12-12 16:20:00');
+    (5, 2, 4, 5, 'DELIVERING', 'Mária', 'Kováčová', 'zakaznik2@pizzeria.sk', '+421 900 111 002', 'Mostná 5', 'Nitra', '949 01', 'CASH', NULL, 19.20, 0.00, 19.20, 'ZLAVA-F8H1L4', NULL, @import_time - INTERVAL 55 MINUTE, @import_time - INTERVAL 18 MINUTE),
+    (6, 1, 3, NULL, 'READY', 'Ján', 'Novák', 'zakaznik1@pizzeria.sk', '+421 900 111 001', 'Štúrova 12', 'Nitra', '949 01', 'CARD', NULL, 19.00, 0.00, 19.00, 'ZLAVA-G3P7S2', NULL, @import_time - INTERVAL 34 MINUTE, @import_time - INTERVAL 6 MINUTE),
+    (7, 2, 4, NULL, 'IN_PREPARATION', 'Mária', 'Kováčová', 'zakaznik2@pizzeria.sk', '+421 900 111 002', 'Mostná 5', 'Nitra', '949 01', 'CASH', NULL, 19.30, 0.00, 19.30, 'ZLAVA-K6V2Y9', NULL, @import_time - INTERVAL 17 MINUTE, @import_time - INTERVAL 11 MINUTE),
+    (8, 1, NULL, NULL, 'NEW', 'Ján', 'Novák', 'zakaznik1@pizzeria.sk', '+421 900 111 001', 'Štúrova 12', 'Nitra', '949 01', 'CASH', 'Bez cibule, prosím.', 20.30, 0.00, 20.30, 'ZLAVA-M1Z5A8', NULL, @import_time - INTERVAL 4 MINUTE, @import_time - INTERVAL 4 MINUTE);
 
 INSERT INTO order_item (order_id, pizza_size_id, pizza_name, size, diameter_cm, unit_price, quantity, created_at) VALUES
     (1, 2, 'Margherita', 'MEDIUM', 32, 7.90, 2, '2026-11-20 12:10:00'),
@@ -422,13 +423,13 @@ INSERT INTO order_item (order_id, pizza_size_id, pizza_name, size, diameter_cm, 
     (3, 12, 'Mexicana', 'LARGE', 40, 12.10, 1, '2026-12-01 19:05:00'),
     (3, 8, 'Vegetariana', 'MEDIUM', 32, 8.90, 1, '2026-12-01 19:05:00'),
     (4, 14, 'Di Mare', 'MEDIUM', 32, 10.60, 1, '2026-12-03 13:15:00'),
-    (5, 30, 'Gazdovská', 'LARGE', 40, 12.30, 1, '2026-12-12 15:20:00'),
-    (5, 25, 'Hawai', 'SMALL', 25, 6.90, 1, '2026-12-12 15:20:00'),
-    (6, 20, 'O Sole Mio', 'MEDIUM', 32, 9.50, 2, '2026-12-12 15:50:00'),
-    (7, 5, 'Bianco', 'MEDIUM', 32, 9.40, 1, '2026-12-12 16:05:00'),
-    (7, 3, 'Margherita', 'LARGE', 40, 9.90, 1, '2026-12-12 16:05:00'),
-    (8, 7, 'Vegetariana', 'SMALL', 25, 6.90, 1, '2026-12-12 16:20:00'),
-    (8, 15, 'Di Mare', 'LARGE', 40, 13.40, 1, '2026-12-12 16:20:00');
+    (5, 30, 'Gazdovská', 'LARGE', 40, 12.30, 1, @import_time - INTERVAL 55 MINUTE),
+    (5, 25, 'Hawai', 'SMALL', 25, 6.90, 1, @import_time - INTERVAL 55 MINUTE),
+    (6, 20, 'O Sole Mio', 'MEDIUM', 32, 9.50, 2, @import_time - INTERVAL 34 MINUTE),
+    (7, 5, 'Bianco', 'MEDIUM', 32, 9.40, 1, @import_time - INTERVAL 17 MINUTE),
+    (7, 3, 'Margherita', 'LARGE', 40, 9.90, 1, @import_time - INTERVAL 17 MINUTE),
+    (8, 7, 'Vegetariana', 'SMALL', 25, 6.90, 1, @import_time - INTERVAL 4 MINUTE),
+    (8, 15, 'Di Mare', 'LARGE', 40, 13.40, 1, @import_time - INTERVAL 4 MINUTE);
 
 INSERT INTO order_status_history (order_id, changed_by_id, old_status, new_status, created_at) VALUES
     (1, 1, NULL, 'NEW', '2026-11-20 12:10:00'),
@@ -448,13 +449,13 @@ INSERT INTO order_status_history (order_id, changed_by_id, old_status, new_statu
     (3, 6, 'DELIVERING', 'DELIVERED', '2026-12-01 20:10:00'),
     (4, 2, NULL, 'NEW', '2026-12-03 13:15:00'),
     (4, 2, 'NEW', 'CANCELLED', '2026-12-03 13:27:00'),
-    (5, 2, NULL, 'NEW', '2026-12-12 15:20:00'),
-    (5, 4, 'NEW', 'IN_PREPARATION', '2026-12-12 15:25:00'),
-    (5, 4, 'IN_PREPARATION', 'READY', '2026-12-12 15:45:00'),
-    (5, 5, 'READY', 'DELIVERING', '2026-12-12 15:55:00'),
-    (6, 1, NULL, 'NEW', '2026-12-12 15:50:00'),
-    (6, 3, 'NEW', 'IN_PREPARATION', '2026-12-12 15:55:00'),
-    (6, 3, 'IN_PREPARATION', 'READY', '2026-12-12 16:15:00'),
-    (7, 2, NULL, 'NEW', '2026-12-12 16:05:00'),
-    (7, 4, 'NEW', 'IN_PREPARATION', '2026-12-12 16:10:00'),
-    (8, 1, NULL, 'NEW', '2026-12-12 16:20:00');
+    (5, 2, NULL, 'NEW', @import_time - INTERVAL 55 MINUTE),
+    (5, 4, 'NEW', 'IN_PREPARATION', @import_time - INTERVAL 50 MINUTE),
+    (5, 4, 'IN_PREPARATION', 'READY', @import_time - INTERVAL 30 MINUTE),
+    (5, 5, 'READY', 'DELIVERING', @import_time - INTERVAL 18 MINUTE),
+    (6, 1, NULL, 'NEW', @import_time - INTERVAL 34 MINUTE),
+    (6, 3, 'NEW', 'IN_PREPARATION', @import_time - INTERVAL 29 MINUTE),
+    (6, 3, 'IN_PREPARATION', 'READY', @import_time - INTERVAL 6 MINUTE),
+    (7, 2, NULL, 'NEW', @import_time - INTERVAL 17 MINUTE),
+    (7, 4, 'NEW', 'IN_PREPARATION', @import_time - INTERVAL 11 MINUTE),
+    (8, 1, NULL, 'NEW', @import_time - INTERVAL 4 MINUTE);
