@@ -1,6 +1,6 @@
 # Pizzeria Konštantína Filozofa
 
-Webová aplikácia na objednávanie pizze s rozhraním pre zákazníka, kuchára a kuriéra. Semestrálny projekt z predmetu Webové aplikácie na platforme Java (KI/WAJ/22), 2026.
+Webová aplikácia na objednávanie pizze s rozhraním pre zákazníka, kuchára a kuriéra.
 
 | | |
 |---|---|
