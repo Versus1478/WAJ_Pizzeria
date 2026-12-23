@@ -9,6 +9,20 @@ Webová aplikácia na objednávanie pizze s rozhraním pre zákazníka, kuchára
 | Rozsah | variant A a bonusy *História stavov* a *Opakovanie objednávky* |
 | Technológie | Java 25, Spring Boot 4.1 (MVC, Security, Data JPA, Validation), Thymeleaf, MySQL 8 |
 
+## Ukážky
+
+| Domov | Ponuka s filtrom |
+|---|---|
+| ![Domovská stránka](docs/screenshots/home.jpg) | ![Ponuka pízz s filtrom Mäsová](docs/screenshots/offer.jpg) |
+
+| Košík | Detail objednávky s históriou stavov |
+|---|---|
+| ![Košík zákazníka](docs/screenshots/cart.jpg) | ![Detail doručenej objednávky](docs/screenshots/order-detail.jpg) |
+
+| Prehľad kuchára | Kuriér na mobile |
+|---|---|
+| <img src="docs/screenshots/cook-orders.jpg" alt="Prehľad objednávok pre kuchára" width="620"> | <img src="docs/screenshots/courier-mobile.jpg" alt="Rozvoz na obrazovke telefónu" width="200"> |
+
 ## 1. Spustenie
 
 ### Čo treba mať

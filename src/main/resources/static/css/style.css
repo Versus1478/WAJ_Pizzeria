@@ -175,7 +175,7 @@ a {
 .hero-photo {
 	width: 100%;
 	height: auto;
-	aspect-ratio: 16 / 10;
+	aspect-ratio: 5 / 3;
 	object-fit: cover;
 	object-position: center top;
 	border-radius: 18px;
@@ -393,7 +393,7 @@ a {
 
 .pizza-card-photo {
 	display: block;
-	aspect-ratio: 16 / 10;
+	aspect-ratio: 5 / 3;
 	background: var(--cream-dark);
 }
 
@@ -508,7 +508,7 @@ a {
 .detail-photo {
 	width: 100%;
 	height: auto;
-	aspect-ratio: 16 / 10;
+	aspect-ratio: 5 / 3;
 	object-fit: cover;
 	object-position: center top;
 	border-radius: 14px;
