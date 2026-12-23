@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<title id="t">Architektúra aplikácie</title>
+<desc id="d">Prehliadač, Spring Security, Controller, Service, Repository, MySQL a Thymeleaf.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#6b5646"/></marker><marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#a3231f"/></marker></defs>
+<rect x="1" y="1" width="958" height="398" rx="18" fill="#fbf3e2" stroke="#f0e2c3" stroke-width="2"/>
+<rect x="200" y="212" width="564" height="152" rx="16" fill="#f0e2c3" opacity=".6"/>
+<text x="482" y="238" font-size="14" fill="#7d1815" font-weight="700" text-anchor="middle">Tri vrstvy aplikácie</text>
+<rect x="32" y="40" width="148" height="74" rx="12" fill="#fff" stroke="#f0e2c3" stroke-width="2"/>
+<text x="106.0" y="73" font-size="17" fill="#2b1d14" font-weight="700" text-anchor="middle">Prehliadač</text>
+<text x="106.0" y="94" font-size="13" fill="#6b5646" font-weight="400" text-anchor="middle">stránka a skripty</text>
+<rect x="220" y="40" width="148" height="74" rx="12" fill="#fff" stroke="#f0e2c3" stroke-width="2"/>
+<text x="294.0" y="73" font-size="17" fill="#2b1d14" font-weight="700" text-anchor="middle">Thymeleaf</text>
+<text x="294.0" y="94" font-size="13" fill="#6b5646" font-weight="400" text-anchor="middle">šablóny stránok</text>
+<rect x="32" y="258" width="148" height="74" rx="12" fill="#fff" stroke="#f0e2c3" stroke-width="2"/>
+<text x="106.0" y="291" font-size="17" fill="#2b1d14" font-weight="700" text-anchor="middle">Spring Security</text>
+<text x="106.0" y="312" font-size="13" fill="#6b5646" font-weight="400" text-anchor="middle">prihlásenie a roly</text>
+<rect x="220" y="258" width="148" height="74" rx="12" fill="#a3231f" stroke="#a3231f" stroke-width="2"/>
+<text x="294.0" y="291" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">Controller</text>
+<text x="294.0" y="312" font-size="13" fill="#fbf3e2" font-weight="400" text-anchor="middle">formuláre a adresy</text>
+<rect x="408" y="258" width="148" height="74" rx="12" fill="#a3231f" stroke="#a3231f" stroke-width="2"/>
+<text x="482.0" y="291" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">Service</text>
+<text x="482.0" y="312" font-size="13" fill="#fbf3e2" font-weight="400" text-anchor="middle">pravidlá, transakcie</text>
+<rect x="596" y="258" width="148" height="74" rx="12" fill="#a3231f" stroke="#a3231f" stroke-width="2"/>
+<text x="670.0" y="291" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">Repository</text>
+<text x="670.0" y="312" font-size="13" fill="#fbf3e2" font-weight="400" text-anchor="middle">prístup k dátam</text>
+<rect x="784" y="258" width="148" height="74" rx="12" fill="#e0a526" stroke="#e0a526" stroke-width="2"/>
+<text x="858.0" y="291" font-size="17" fill="#2b1d14" font-weight="700" text-anchor="middle">MySQL</text>
+<text x="858.0" y="312" font-size="13" fill="#2b1d14" font-weight="400" text-anchor="middle">15 tabuliek</text>
+<path d="M106.0 117L106.0 253" fill="none" stroke="#6b5646" stroke-width="2"  marker-end="url(#a)"/>
+<text x="118.0" y="170" font-size="14" fill="#6b5646" font-weight="400" text-anchor="start">požiadavka</text>
+<path d="M183 295.0L216 295.0" fill="none" stroke="#6b5646" stroke-width="2"  marker-end="url(#a)"/>
+<path d="M371 295.0L404 295.0" fill="none" stroke="#6b5646" stroke-width="2"  marker-end="url(#a)"/>
+<text x="388.0" y="285.0" font-size="12" fill="#7d1815" font-weight="700" text-anchor="middle">DTO</text>
+<path d="M559 295.0L592 295.0" fill="none" stroke="#6b5646" stroke-width="2"  marker-end="url(#a)"/>
+<text x="576.0" y="285.0" font-size="12" fill="#7d1815" font-weight="700" text-anchor="middle">entity</text>
+<path d="M747 295.0L780 295.0" fill="none" stroke="#6b5646" stroke-width="2"  marker-end="url(#a)"/>
+<text x="764.0" y="285.0" font-size="12" fill="#6b5646" font-weight="700" text-anchor="middle">SQL</text>
+<path d="M294.0 255L294.0 119" fill="none" stroke="#6b5646" stroke-width="2"  marker-end="url(#a)"/>
+<text x="306.0" y="170" font-size="14" fill="#6b5646" font-weight="400" text-anchor="start">model</text>
+<path d="M217 77.0L185 77.0" fill="none" stroke="#6b5646" stroke-width="2"  marker-end="url(#a)"/>
+<text x="200" y="67.0" font-size="12" fill="#6b5646" font-weight="700" text-anchor="middle">HTML</text>
+<rect x="408" y="40" width="524" height="74" rx="12" fill="none" stroke="#6b5646" stroke-width="2" stroke-dasharray="6 6"/>
+<text x="670.0" y="73" font-size="17" fill="#2b1d14" font-weight="700" text-anchor="middle">GlobalExceptionHandler</text>
+<text x="670.0" y="94" font-size="13" fill="#6b5646" font-weight="400" text-anchor="middle">chyby z aplikácie zobrazí ako stránky 400, 403, 404 a 500</text>
+<path d="M405 77.0L373 77.0" fill="none" stroke="#6b5646" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#a)"/>
+<path d="M670.0 208L670.0 120" fill="none" stroke="#6b5646" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#a)"/>
+<text x="682.0" y="170" font-size="14" fill="#6b5646" font-weight="400" text-anchor="start">výnimka</text>
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" width="960" height="350" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<title id="t">Stavy objednávky</title>
+<desc id="d">Nová, V príprave, Pripravená, Na rozvoze, Doručená. Novú objednávku môže zákazník zrušiť.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#6b5646"/></marker><marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#a3231f"/></marker></defs>
+<rect x="1" y="1" width="958" height="348" rx="18" fill="#fbf3e2" stroke="#f0e2c3" stroke-width="2"/>
+<rect x="50" y="28" width="120" height="34" rx="17" fill="#f0e2c3"/>
+<text x="110.0" y="50" font-size="15" fill="#7d1815" font-weight="700" text-anchor="middle">Zákazník</text>
+<rect x="182" y="28" width="288" height="34" rx="17" fill="#f0e2c3"/>
+<text x="326.0" y="50" font-size="15" fill="#7d1815" font-weight="700" text-anchor="middle">Kuchár</text>
+<rect x="490" y="28" width="420" height="34" rx="17" fill="#f0e2c3"/>
+<text x="700.0" y="50" font-size="15" fill="#7d1815" font-weight="700" text-anchor="middle">Kuriér</text>
+<path d="M148 138L255 138" fill="none" stroke="#6b5646" stroke-width="2"  marker-end="url(#a)"/>
+<text x="202.5" y="125" font-size="14" fill="#6b5646" font-weight="400" text-anchor="middle">prevezme</text>
+<path d="M333 138L440 138" fill="none" stroke="#6b5646" stroke-width="2"  marker-end="url(#a)"/>
+<text x="387.5" y="125" font-size="14" fill="#6b5646" font-weight="400" text-anchor="middle">dokončí</text>
+<path d="M518 138L625 138" fill="none" stroke="#6b5646" stroke-width="2"  marker-end="url(#a)"/>
+<text x="572.5" y="125" font-size="14" fill="#6b5646" font-weight="400" text-anchor="middle">prevezme</text>
+<path d="M703 138L810 138" fill="none" stroke="#6b5646" stroke-width="2"  marker-end="url(#a)"/>
+<text x="757.5" y="125" font-size="14" fill="#6b5646" font-weight="400" text-anchor="middle">odovzdá</text>
+<circle cx="110" cy="138" r="32" fill="#fff" stroke="#e0a526" stroke-width="3"/>
+<g transform="translate(93.8 121.8) scale(1.35)" fill="none" stroke="#a3231f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></g>
+<text x="110" y="198" font-size="17" fill="#2b1d14" font-weight="700" text-anchor="middle">Nová</text>
+<circle cx="295" cy="138" r="32" fill="#fff" stroke="#e0a526" stroke-width="3"/>
+<g transform="translate(278.8 121.8) scale(1.35)" fill="none" stroke="#a3231f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14a4 4 0 0 1-.8-7.9A5 5 0 0 1 12 3a5 5 0 0 1 6.8 3.1A4 4 0 0 1 18 14"/><path d="M6 14v6h12v-6M6 17h12"/></g>
+<text x="295" y="198" font-size="17" fill="#2b1d14" font-weight="700" text-anchor="middle">V príprave</text>
+<circle cx="480" cy="138" r="32" fill="#fff" stroke="#e0a526" stroke-width="3"/>
+<g transform="translate(463.8 121.8) scale(1.35)" fill="none" stroke="#a3231f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></g>
+<text x="480" y="198" font-size="17" fill="#2b1d14" font-weight="700" text-anchor="middle">Pripravená</text>
+<circle cx="665" cy="138" r="32" fill="#fff" stroke="#e0a526" stroke-width="3"/>
+<g transform="translate(648.8 121.8) scale(1.35)" fill="none" stroke="#a3231f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h12v10H2z"/><path d="M14 10h4l4 4v2h-8"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></g>
+<text x="665" y="198" font-size="17" fill="#2b1d14" font-weight="700" text-anchor="middle">Na rozvoze</text>
+<circle cx="850" cy="138" r="32" fill="#3f7a48" stroke="#3f7a48" stroke-width="3"/>
+<g transform="translate(833.8 121.8) scale(1.35)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></g>
+<text x="850" y="198" font-size="17" fill="#2b1d14" font-weight="700" text-anchor="middle">Doručená</text>
+<path d="M110 214L110 262" fill="none" stroke="#a3231f" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#r)"/>
+<rect x="50" y="268" width="120" height="38" rx="19" fill="#fff" stroke="#a3231f" stroke-width="2"/>
+<text x="110" y="293" font-size="16" fill="#a3231f" font-weight="700" text-anchor="middle">Zrušená</text>
+<text x="186" y="284" font-size="14" fill="#6b5646" font-weight="400" text-anchor="start">Zákazník môže objednávku zrušiť,</text>
+<text x="186" y="303" font-size="14" fill="#6b5646" font-weight="400" text-anchor="start">kým ju neprevezme kuchár.</text>
+<text x="910" y="284" font-size="14" fill="#6b5646" font-weight="400" text-anchor="end">Po doručení dostane zákazník</text>
+<text x="910" y="303" font-size="14" fill="#6b5646" font-weight="400" text-anchor="end">jednorazový kód na zľavu 10 %.</text>
+</svg>

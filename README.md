@@ -149,14 +149,7 @@ Viac rolí naraz sa najľahšie skúša v dvoch prehliadačoch alebo v anonymnom
 
 ## 4. Pravidlá objednávky
 
-```mermaid
-flowchart LR
-    A([Nová]) -->|kuchár prevezme| B([V príprave])
-    B -->|kuchár dokončí| C([Pripravená])
-    C -->|kuriér prevezme| D([Na rozvoze])
-    D -->|kuriér odovzdá| E([Doručená])
-    A -->|zákazník zruší| F([Zrušená])
-```
+![Stavy objednávky od vytvorenia po doručenie](docs/diagrams/order-states.svg)
 
 - Kuchár prevezme novú objednávku a dokončiť ju môže len on. Rovnako to platí pre kuriéra a doručenie.
 - Zrušiť objednávku môže iba jej zákazník, kým je v stave Nová.
@@ -186,16 +179,7 @@ Niekoľko rozhodnutí v návrhu:
 
 ## 6. Architektúra
 
-```mermaid
-flowchart LR
-    P[Prehliadač] --> S[Spring Security]
-    S --> C[Controller]
-    C -->|DTO| V[Service]
-    V -->|entity| R[Repository]
-    R --> D[(MySQL)]
-    C --> T[Thymeleaf]
-    T --> P
-```
+![Cesta požiadavky cez vrstvy aplikácie](docs/diagrams/architecture.svg)
 
 - **Controller** prijme požiadavku, skontroluje formulárové DTO a vyberie šablónu.
 - **Service** obsahuje biznis pravidlá, transakcie a prevod medzi entitami a DTO. Roly overuje anotáciou `@PreAuthorize`, nezávisle od pravidiel pre URL.
