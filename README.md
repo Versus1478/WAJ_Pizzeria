@@ -159,6 +159,7 @@ Viac rolí naraz sa najľahšie skúša v dvoch prehliadačoch alebo v anonymnom
 - Zrušiť objednávku môže iba jej zákazník, kým je v stave Nová.
 - Cenu počíta server. Názov pizze, veľkosť, cena a kontaktné údaje sa do objednávky ukladajú ako kópia, takže neskoršie zmeny ju neovplyvnia.
 - Po doručení získa zákazník jednorazový kód na zľavu 10 %. Platí len pre jeho účet.
+- Rozváža sa iba po Nitre. Objednávku do iného mesta formulár odmietne.
 - Platí sa pri prevzatí, v hotovosti alebo kartou.
 
 ## 5. Databáza

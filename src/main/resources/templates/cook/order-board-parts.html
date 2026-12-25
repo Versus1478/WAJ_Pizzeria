@@ -27,39 +27,40 @@
 	</section>
 </div>
 
-<div class="order-item board-row" th:fragment="row(o)" th:classappend="${o.urgency}" th:id="'objednavka-' + ${o.id}" th:attr="data-group=${o.group}, data-order-id=${o.id}">
-		<span class="thumbs" aria-hidden="true">
-			<th:block th:each="i, st : ${o.items}">
-				<img th:if="${st.index lt 3 and i.imageUrl != null}" th:src="@{${i.imageUrl}}" alt="" width="48" height="48">
-			</th:block>
-		</span>
-		<div class="order-item-main">
-			<p class="board-title">
-				<th:block th:each="i, st : ${o.items}"><span class="board-pizza"><strong th:text="${i.quantity} + '× ' + ${i.pizzaName}">2× Margherita</strong> <span class="board-size" th:classappend="${i.sizeCode == 'large'} ? 'is-large'" th:title="${i.sizeLabel}" th:text="${i.diameterCm} + ' cm'">32 cm</span></span><th:block th:unless="${st.last}">, </th:block></th:block>
-			</p>
-			<p class="order-item-sub">
-				<span th:text="'Objednávka #' + ${o.id}">Objednávka #8</span>
-				<span th:text="${o.customerLabel} + ', ' + ${#temporals.format(o.createdAt, 'HH:mm')}">Ján N., 23:12</span>
-				<span th:text="${o.itemsLabel}">4 kusy</span>
-			</p>
-			<p class="board-note" th:if="${o.note != null}"><svg th:replace="~{fragments/icons :: note}"></svg><span><span class="visually-hidden">Poznámka: </span><span th:text="${o.note}">Bez cibule, prosím.</span></span></p>
-			<span class="step-bar" aria-hidden="true"><i th:each="n : ${#numbers.sequence(0, 2)}" th:classappend="${n le o.step} ? 'on'"></i></span>
-		</div>
-		<div class="board-end">
+<div class="order-item board-row dlv-row cook-row" th:fragment="row(o)" th:classappend="${o.urgency}" th:id="'objednavka-' + ${o.id}" th:attr="data-group=${o.group}, data-order-id=${o.id}">
+		<div class="dlv-head">
+			<h3 th:text="'Objednávka #' + ${o.id}">Objednávka #8</h3>
 			<p class="board-time" th:title="'Prijatá ' + ${#temporals.format(o.createdAt, 'd. M. HH:mm')}"><svg th:replace="~{fragments/icons :: clock}"></svg><span class="visually-hidden">Od objednania </span><span th:text="${o.waitLabel}">46 min</span></p>
-			<div class="board-action">
-				<form method="post" th:if="${o.canTake}" th:action="@{/kuchar/objednavky/{id}/prevziat(id=${o.id})}">
-					<button class="btn" type="submit">Prevziať</button>
-				</form>
-				<form method="post" th:if="${o.canFinish}" th:action="@{/kuchar/objednavky/{id}/pripravena(id=${o.id})}">
-					<button class="btn btn-ready" type="submit">Hotovo</button>
-				</form>
-				<p class="board-state" th:if="${!o.canTake and !o.canFinish}" th:title="${o.statusLabel}">
-					<th:block th:if="${o.step == 2}"><svg th:replace="~{fragments/icons :: done}"></svg></th:block>
-					<th:block th:unless="${o.step == 2}"><svg th:replace="~{fragments/icons :: chef}"></svg></th:block>
-					<span th:text="${o.step == 2} ? 'Čaká na kuriéra' : ${o.cookLabel}">Eva Horváthová</span>
-				</p>
-			</div>
+		</div>
+
+		<div class="cook-main">
+			<ul class="cook-items">
+				<li th:each="i : ${o.items}">
+					<span class="cook-qty" th:text="${i.quantity} + '×'">2×</span>
+					<strong th:text="${i.pizzaName}">Margherita</strong>
+					<span class="board-size" th:classappend="${i.sizeCode == 'large'} ? 'is-large'" th:title="${i.sizeLabel}" th:text="${i.diameterCm} + ' cm'">32 cm</span>
+				</li>
+			</ul>
+			<p class="board-note" th:if="${o.note != null}"><svg th:replace="~{fragments/icons :: note}"></svg><span><span class="visually-hidden">Poznámka: </span><span th:text="${o.note}">Bez cibule, prosím.</span></span></p>
+		</div>
+
+		<ul class="dlv-facts">
+			<li><svg th:replace="~{fragments/icons :: user}"></svg><span><span th:text="${o.customerLabel}">Ján N.</span><small th:text="'o ' + ${#temporals.format(o.createdAt, 'HH:mm')}">o 16:55</small></span></li>
+			<li><svg th:replace="~{fragments/icons :: box}"></svg><span th:text="${o.itemsLabel}">4 kusy</span></li>
+		</ul>
+
+		<div class="board-action">
+			<form method="post" th:if="${o.canTake}" th:action="@{/kuchar/objednavky/{id}/prevziat(id=${o.id})}">
+				<button class="btn" type="submit">Prevziať</button>
+			</form>
+			<form method="post" th:if="${o.canFinish}" th:action="@{/kuchar/objednavky/{id}/pripravena(id=${o.id})}">
+				<button class="btn btn-ready" type="submit">Hotovo</button>
+			</form>
+			<p class="board-state" th:if="${!o.canTake and !o.canFinish}" th:title="${o.statusLabel}">
+				<th:block th:if="${o.step == 2}"><svg th:replace="~{fragments/icons :: done}"></svg></th:block>
+				<th:block th:unless="${o.step == 2}"><svg th:replace="~{fragments/icons :: chef}"></svg></th:block>
+				<span th:text="${o.step == 2} ? 'Čaká na kuriéra' : ${o.cookLabel}">Eva Horváthová</span>
+			</p>
 		</div>
 	</div>
 

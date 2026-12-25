@@ -18,6 +18,7 @@ public class CheckoutDto {
 
 	@NotBlank(message = "Zadajte mesto.")
 	@Size(max = 128, message = "Mesto môže mať najviac 128 znakov.")
+	@Pattern(regexp = "(?i)^\\s*$|^\\s*nitra(\\s*-.*|\\s.*)?$", message = "Rozvážame iba po Nitre.")
 	private String city;
 
 	@NotBlank(message = "Zadajte PSČ.")

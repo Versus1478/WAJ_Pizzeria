@@ -32,6 +32,7 @@
 						<div class="form-field">
 							<label for="city">Mesto</label>
 							<input id="city" type="text" th:field="*{city}" th:classappend="${#fields.hasErrors('city')} ? 'has-error'" autocomplete="address-level2" maxlength="128">
+							<p class="field-hint" th:unless="${#fields.hasErrors('city')}">Rozvážame iba po Nitre.</p>
 							<p class="field-error" th:if="${#fields.hasErrors('city')}" th:errors="*{city}">Chyba</p>
 						</div>
 						<div class="form-field">
