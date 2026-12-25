@@ -16,43 +16,28 @@
 			<a class="btn" th:href="@{/kuchar/ingrediencie/nova}">Pridať ingredienciu</a>
 		</div>
 
-		<p class="alert alert-success" role="status" th:if="${flashSuccess}" th:text="${flashSuccess}">Hotovo.</p>
-		<p class="alert alert-error" role="alert" th:if="${flashError}" th:text="${flashError}">Chyba.</p>
+		<div th:replace="~{fragments/layout :: messages}"></div>
 
 		<p class="empty-info" th:if="${#lists.isEmpty(ingredients)}">Zatiaľ nie je zadaná žiadna ingrediencia.</p>
 
-		<div class="table-wrap" th:unless="${#lists.isEmpty(ingredients)}">
-			<table class="data-table">
-				<thead>
-					<tr>
-						<th scope="col">Názov</th>
-						<th scope="col">Vegetariánska</th>
-						<th scope="col">Vegánska</th>
-						<th scope="col">Základ pizze</th>
-						<th scope="col">Použitie</th>
-						<th scope="col"><span class="visually-hidden">Akcie</span></th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr th:each="i : ${ingredients}">
-						<td th:text="${i.name}">Syr</td>
-						<td><span class="badge" th:classappend="${i.vegetarian} ? 'badge-ok' : 'badge-muted'" th:text="${i.vegetarian} ? 'Áno' : 'Nie'">Áno</span></td>
-						<td><span class="badge" th:classappend="${i.vegan} ? 'badge-ok' : 'badge-muted'" th:text="${i.vegan} ? 'Áno' : 'Nie'">Nie</span></td>
-						<td><span class="badge" th:classappend="${i.pizzaBase} ? 'badge-ok' : 'badge-muted'" th:text="${i.pizzaBase} ? 'Áno' : 'Nie'">Nie</span></td>
-						<td th:text="${i.pizzaCount} + ' ×'">3 ×</td>
-						<td class="data-actions">
-							<a class="btn btn-small" th:href="@{/kuchar/ingrediencie/{id}/upravit(id=${i.id})}">Upraviť</a>
-							<form class="inline-form" method="post" th:if="${i.pizzaCount == 0}" th:action="@{/kuchar/ingrediencie/{id}/zmazat(id=${i.id})}" onsubmit="return confirm('Naozaj zmazať túto ingredienciu?')">
-								<button class="btn btn-small btn-outline" type="submit">Zmazať</button>
-							</form>
-							<span class="inline-form" th:unless="${i.pizzaCount == 0}">
-								<button class="btn btn-small btn-outline" type="button" disabled title="Ingrediencia sa používa v pizzách.">Zmazať</button>
-							</span>
-						</td>
-					</tr>
-				</tbody>
-			</table>
-		</div>
+		<ul class="order-list manage-cols" th:unless="${#lists.isEmpty(ingredients)}">
+			<li class="order-item manage-row" th:each="i : ${ingredients}">
+				<div class="order-item-main">
+					<p class="order-item-title" th:text="${i.name}">Syr</p>
+					<p class="order-item-sub">
+						<span th:text="${i.usageLabel}">v 3 pizzách</span>
+						<span th:if="${i.pizzaBase}">základ pizze</span>
+					</p>
+				</div>
+				<span class="diet" th:if="${i.vegetarian}"><svg th:replace="~{fragments/icons :: leaf}"></svg><span th:text="${i.vegan} ? 'Vegánska' : 'Vegetariánska'">Vegánska</span></span>
+				<div class="manage-tools">
+					<form method="post" th:if="${i.pizzaCount == 0}" th:action="@{/kuchar/ingrediencie/{id}/zmazat(id=${i.id})}" onsubmit="return confirm('Naozaj zmazať túto ingredienciu?')">
+						<button class="icon-btn" type="submit" title="Zmazať" th:attr="aria-label='Zmazať ' + ${i.name}"><svg th:replace="~{fragments/icons :: trash}"></svg></button>
+					</form>
+					<a class="icon-btn" title="Upraviť" th:href="@{/kuchar/ingrediencie/{id}/upravit(id=${i.id})}" th:attr="aria-label='Upraviť ' + ${i.name}"><svg th:replace="~{fragments/icons :: edit}"></svg></a>
+				</div>
+			</li>
+		</ul>
 		<p class="field-hint">Ingredienciu, ktorá sa používa v pizzách, nemožno zmazať. Najprv ju odoberte z týchto pízz.</p>
 	</div>
 </main>

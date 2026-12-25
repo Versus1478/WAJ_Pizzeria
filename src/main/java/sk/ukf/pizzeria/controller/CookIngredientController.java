@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import sk.ukf.pizzeria.dto.IngredientFormDto;
 import sk.ukf.pizzeria.exception.DuplicateNameException;
+import sk.ukf.pizzeria.exception.InvalidIngredientException;
 import sk.ukf.pizzeria.exception.ResourceInUseException;
 import sk.ukf.pizzeria.service.IngredientService;
 
@@ -44,7 +45,6 @@ public class CookIngredientController {
 						 BindingResult bindingResult,
 						 Model model,
 						 RedirectAttributes redirectAttributes) {
-		checkVegan(form, bindingResult);
 		if (!bindingResult.hasErrors()) {
 			try {
 				ingredientService.create(form);
@@ -52,6 +52,8 @@ public class CookIngredientController {
 				return "redirect:" + BASE_URL;
 			} catch (DuplicateNameException e) {
 				bindingResult.rejectValue("name", "duplicate", "Ingrediencia s týmto názvom už existuje.");
+			} catch (InvalidIngredientException e) {
+				bindingResult.rejectValue("vegan", "invalid", e.getMessage());
 			}
 		}
 		prepareForm(model, BASE_URL + "/nova", false);
@@ -71,7 +73,6 @@ public class CookIngredientController {
 						 BindingResult bindingResult,
 						 Model model,
 						 RedirectAttributes redirectAttributes) {
-		checkVegan(form, bindingResult);
 		if (!bindingResult.hasErrors()) {
 			try {
 				ingredientService.update(id, form);
@@ -79,6 +80,8 @@ public class CookIngredientController {
 				return "redirect:" + BASE_URL;
 			} catch (DuplicateNameException e) {
 				bindingResult.rejectValue("name", "duplicate", "Ingrediencia s týmto názvom už existuje.");
+			} catch (InvalidIngredientException e) {
+				bindingResult.rejectValue("vegan", "invalid", e.getMessage());
 			} catch (ResourceInUseException e) {
 				bindingResult.rejectValue("pizzaBase", "inUse", e.getMessage());
 			}
@@ -96,12 +99,6 @@ public class CookIngredientController {
 			redirectAttributes.addFlashAttribute("flashError", e.getMessage());
 		}
 		return "redirect:" + BASE_URL;
-	}
-
-	private void checkVegan(IngredientFormDto form, BindingResult bindingResult) {
-		if (form.isVegan() && !form.isVegetarian()) {
-			bindingResult.rejectValue("vegan", "vegan.vegetarian", "Vegánska ingrediencia musí byť aj vegetariánska.");
-		}
 	}
 
 	private void prepareForm(Model model, String action, boolean editing) {

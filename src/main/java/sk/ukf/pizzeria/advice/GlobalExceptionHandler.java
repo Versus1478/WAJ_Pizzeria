@@ -1,6 +1,7 @@
 package sk.ukf.pizzeria.advice;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.TypeMismatchException;
@@ -24,7 +25,11 @@ public class GlobalExceptionHandler {
 	}
 
 	@ExceptionHandler(Exception.class)
-	public ModelAndView handle(Exception exception, HttpServletRequest request) {
+	public ModelAndView handle(Exception exception, HttpServletRequest request, HttpServletResponse response) {
+		if (response.isCommitted()) {
+			log.debug("Odpoveď na {} {} už bola odoslaná", request.getMethod(), request.getRequestURI());
+			return null;
+		}
 		HttpStatus status = resolveStatus(exception);
 		if (status.is5xxServerError()) {
 			log.error("Neočakávaná chyba pri {} {}", request.getMethod(), request.getRequestURI(), exception);

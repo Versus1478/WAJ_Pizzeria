@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import sk.ukf.pizzeria.dto.AddToCartDto;
+import sk.ukf.pizzeria.dto.CartItemDto;
 import sk.ukf.pizzeria.dto.QuantityDto;
 import sk.ukf.pizzeria.exception.CartException;
 import sk.ukf.pizzeria.security.AppUserDetails;
@@ -45,8 +46,9 @@ public class CartController {
 			return CART_REDIRECT;
 		}
 		try {
-			cartService.addItem(user.getId(), form.getPizzaSizeId(), form.getQuantity());
-			redirectAttributes.addFlashAttribute("flashSuccess", "Pizza bola pridaná do košíka.");
+			CartItemDto item = cartService.addItem(user.getId(), form.getPizzaSizeId(), form.getQuantity());
+			redirectAttributes.addFlashAttribute("addedItem", item);
+			return "redirect:/ponuka/" + item.getPizzaSlug();
 		} catch (CartException e) {
 			redirectAttributes.addFlashAttribute("flashError", e.getMessage());
 		}
@@ -65,7 +67,6 @@ public class CartController {
 		}
 		try {
 			cartService.updateQuantity(user.getId(), itemId, form.getQuantity());
-			redirectAttributes.addFlashAttribute("flashSuccess", "Množstvo bolo zmenené.");
 		} catch (CartException e) {
 			redirectAttributes.addFlashAttribute("flashError", e.getMessage());
 		}
@@ -76,8 +77,7 @@ public class CartController {
 	public String remove(@AuthenticationPrincipal AppUserDetails user,
 						 @PathVariable("itemId") Long itemId,
 						 RedirectAttributes redirectAttributes) {
-		cartService.removeItem(user.getId(), itemId);
-		redirectAttributes.addFlashAttribute("flashSuccess", "Položka bola odstránená z košíka.");
+		redirectAttributes.addFlashAttribute("removedItem", cartService.removeItem(user.getId(), itemId));
 		return CART_REDIRECT;
 	}
 

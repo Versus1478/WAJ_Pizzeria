@@ -16,50 +16,24 @@
 			<a class="btn" th:href="@{/kuchar/pizzy/nova}">Pridať pizzu</a>
 		</div>
 
-		<p class="alert alert-success" role="status" th:if="${param.vytvorena}">Pizza bola vytvorená.</p>
-		<p class="alert alert-success" role="status" th:if="${param.upravena}">Zmeny boli uložené.</p>
-		<p class="alert alert-success" role="status" th:if="${param.vyradena}">Pizza bola vyradená z ponuky.</p>
-		<p class="alert alert-success" role="status" th:if="${param.obnovena}">Pizza je znova v ponuke.</p>
+		<div th:replace="~{fragments/layout :: messages}"></div>
 
-		<p class="empty-info" th:if="${#lists.isEmpty(pizzas)}">Zatiaľ nie je v ponuke žiadna pizza.</p>
+		<p class="empty-info" th:if="${#lists.isEmpty(activePizzas) and #lists.isEmpty(retiredPizzas)}">Zatiaľ nie je zadaná žiadna pizza.</p>
 
-		<div class="table-wrap" th:unless="${#lists.isEmpty(pizzas)}">
-			<table class="data-table">
-				<thead>
-					<tr>
-						<th scope="col">Názov</th>
-						<th scope="col">Ceny</th>
-						<th scope="col">Ingrediencie</th>
-						<th scope="col">Stav</th>
-						<th scope="col"><span class="visually-hidden">Akcie</span></th>
-					</tr>
-				</thead>
-				<tbody>
-					<tr th:each="p : ${pizzas}" th:classappend="${!p.active} ? 'is-retired'">
-						<td>
-							<a th:if="${p.active}" th:href="@{/ponuka/{slug}(slug=${p.slug})}" th:text="${p.name}">Názov pizze</a>
-							<span th:unless="${p.active}" th:text="${p.name}">Názov pizze</span>
-						</td>
-						<td>
-							<span th:if="${p.minPrice != null}" th:text="${#numbers.formatDecimal(p.minPrice, 1, 'WHITESPACE', 2, 'COMMA')} + ' € – ' + ${#numbers.formatDecimal(p.maxPrice, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">5,90 € – 9,90 €</span>
-						</td>
-						<td th:text="${p.ingredientCount}">5</td>
-						<td>
-							<span class="badge badge-ok" th:if="${p.active}">V ponuke</span>
-							<span class="badge badge-off" th:unless="${p.active}">Vyradená</span>
-						</td>
-						<td class="data-actions">
-							<a class="btn btn-small" th:href="@{/kuchar/pizzy/{id}/upravit(id=${p.id})}">Upraviť</a>
-							<form class="inline-form" method="post" th:if="${p.active}" th:action="@{/kuchar/pizzy/{id}/vyradit(id=${p.id})}" onsubmit="return confirm('Naozaj vyradiť túto pizzu z ponuky?')">
-								<button class="btn btn-small btn-outline" type="submit">Vyradiť</button>
-							</form>
-							<form class="inline-form" method="post" th:unless="${p.active}" th:action="@{/kuchar/pizzy/{id}/obnovit(id=${p.id})}">
-								<button class="btn btn-small" type="submit">Obnoviť</button>
-							</form>
-						</td>
-					</tr>
-				</tbody>
-			</table>
+		<div class="board">
+			<section class="board-group" aria-labelledby="g-active" th:unless="${#lists.isEmpty(activePizzas)}">
+				<h2 id="g-active">V ponuke <span class="board-count" th:text="${#lists.size(activePizzas)}">9</span></h2>
+				<ul class="order-list">
+					<th:block th:each="p : ${activePizzas}"><li th:replace="~{cook/pizza-row :: row(${p})}"></li></th:block>
+				</ul>
+			</section>
+
+			<section class="board-group" aria-labelledby="g-retired" th:unless="${#lists.isEmpty(retiredPizzas)}">
+				<h2 id="g-retired">Vyradené <span class="board-count" th:text="${#lists.size(retiredPizzas)}">1</span></h2>
+				<ul class="order-list">
+					<th:block th:each="p : ${retiredPizzas}"><li th:replace="~{cook/pizza-row :: row(${p})}"></li></th:block>
+				</ul>
+			</section>
 		</div>
 	</div>
 </main>

@@ -8,28 +8,24 @@
 <header th:replace="~{fragments/layout :: header}"></header>
 
 <main id="obsah">
-	<div class="container page">
+	<th:block th:if="${#lists.isEmpty(orders)}">
+		<section th:replace="~{fragments/empty-box :: empty('Zatiaľ žiadna objednávka', 'Keď si niečo objednáte, uvidíte tu jej priebeh.')}"></section>
+	</th:block>
+
+	<div class="container page" th:unless="${#lists.isEmpty(orders)}">
 		<div class="page-head">
 			<h1>Moje objednávky</h1>
 			<a th:href="@{/ponuka}">Pozrieť ponuku</a>
 		</div>
 
-		<p class="alert alert-success" role="status" th:if="${flashSuccess}" th:text="${flashSuccess}">Hotovo.</p>
-		<p class="alert alert-error" role="alert" th:if="${flashError}" th:text="${flashError}">Chyba.</p>
+		<div th:replace="~{fragments/layout :: messages}"></div>
 
-		<div class="empty-state" th:if="${#lists.isEmpty(orders)}">
-			<svg th:replace="~{fragments/icons :: box}"></svg>
-			<h2>Zatiaľ žiadne objednávky</h2>
-			<p>Keď si niečo objednáte, uvidíte tu priebeh aj históriu.</p>
-			<a class="btn" th:href="@{/ponuka}">Vybrať pizzu</a>
-		</div>
-
-		<ul class="order-list" th:unless="${#lists.isEmpty(orders)}">
+		<ul class="order-list">
 			<li th:each="o : ${orders}">
 				<a class="order-item" th:classappend="${o.progressStep lt 0} ? 'is-cancelled'" th:href="@{/objednavky/{id}(id=${o.id})}">
 					<span class="thumbs" aria-hidden="true">
-						<img th:each="u : ${o.thumbUrls}" th:src="@{${u}}" alt="" width="48" height="48">
-						<span class="thumb-fallback" th:if="${#lists.isEmpty(o.thumbUrls)}" th:text="${o.initial}">M</span>
+						<span class="thumb" th:each="u : ${o.thumbUrls}"><img th:src="@{${u}}" alt=""></span>
+						<span class="thumb" th:if="${#lists.isEmpty(o.thumbUrls)}"><span th:text="${o.initial}">M</span></span>
 					</span>
 					<span class="order-item-main">
 						<strong class="order-item-title" th:text="${o.itemsLabel}">Margherita, Hawai</strong>

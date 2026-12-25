@@ -13,6 +13,7 @@ public class PasswordChangeDto {
 	@Size(max = 72, message = "Heslo musí mať 8 až 72 znakov.")
 	@Pattern(regexp = "^\\s*$|^.{8,}$", message = "Heslo musí mať 8 až 72 znakov.")
 	@Pattern(regexp = "^\\s*$|^(?=.*[A-Za-z])(?=.*\\d).*$", message = "Heslo musí obsahovať aspoň jedno písmeno a jedno číslo.")
+	@Pattern(regexp = "^\\p{ASCII}*$", message = "Heslo zadajte bez diakritiky.")
 	private String newPassword;
 
 	@NotBlank(message = "Zopakujte nové heslo.")

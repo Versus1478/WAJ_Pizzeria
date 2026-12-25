@@ -1,5 +1,6 @@
 package sk.ukf.pizzeria.service;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import sk.ukf.pizzeria.dto.PizzaDetailDto;
@@ -7,6 +8,7 @@ import sk.ukf.pizzeria.dto.PizzaSizeDto;
 import sk.ukf.pizzeria.dto.PizzaSummaryDto;
 import sk.ukf.pizzeria.dto.TagDto;
 import sk.ukf.pizzeria.entity.Ingredient;
+import sk.ukf.pizzeria.entity.OrderStatus;
 import sk.ukf.pizzeria.entity.Pizza;
 import sk.ukf.pizzeria.entity.PizzaSize;
 import sk.ukf.pizzeria.entity.Tag;
@@ -57,6 +59,12 @@ public class PizzaService {
 				.toList();
 	}
 
+	public List<PizzaSummaryDto> findMostOrdered(int limit) {
+		return pizzaRepository.findMostOrdered(OrderStatus.CANCELLED, Limit.of(limit)).stream()
+				.map(this::toSummary)
+				.toList();
+	}
+
 	public PizzaDetailDto getBySlug(String slug) {
 		Pizza pizza = pizzaRepository.findBySlugAndDeletedAtIsNull(slug)
 				.orElseThrow(() -> new ResourceNotFoundException("Pizza sa nenašla: " + slug));
@@ -69,7 +77,6 @@ public class PizzaService {
 
 	private PizzaSummaryDto toSummary(Pizza pizza) {
 		PizzaSummaryDto dto = new PizzaSummaryDto();
-		dto.setId(pizza.getId());
 		dto.setName(pizza.getName());
 		dto.setSlug(pizza.getSlug());
 		dto.setDescription(pizza.getDescription());
@@ -83,14 +90,13 @@ public class PizzaService {
 				.sorted(Comparator.comparing(Tag::getName))
 				.map(this::toTag)
 				.toList());
+		dto.setSizes(toSizes(pizza));
 		return dto;
 	}
 
 	private PizzaDetailDto toDetail(Pizza pizza) {
 		PizzaDetailDto dto = new PizzaDetailDto();
-		dto.setId(pizza.getId());
 		dto.setName(pizza.getName());
-		dto.setSlug(pizza.getSlug());
 		dto.setDescription(pizza.getDescription());
 		dto.setImageUrl(pizza.getImageUrl());
 
@@ -107,11 +113,15 @@ public class PizzaService {
 				.map(this::toTag)
 				.toList());
 
-		dto.setSizes(pizza.getSizes().stream()
+		dto.setSizes(toSizes(pizza));
+		return dto;
+	}
+
+	private List<PizzaSizeDto> toSizes(Pizza pizza) {
+		return pizza.getSizes().stream()
 				.sorted(Comparator.comparing(PizzaSize::getSize))
 				.map(this::toSize)
-				.toList());
-		return dto;
+				.toList();
 	}
 
 	private PizzaSizeDto toSize(PizzaSize size) {

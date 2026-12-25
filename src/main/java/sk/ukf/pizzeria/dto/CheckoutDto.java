@@ -9,7 +9,7 @@ import sk.ukf.pizzeria.entity.PaymentMethod;
 public class CheckoutDto {
 
 	@NotBlank(message = "Zadajte telefónne číslo.")
-	@Pattern(regexp = "^\\s*$|^\\+?[0-9 ]{9,20}$", message = "Zadajte telefónne číslo v tvare +421 900 000 000.")
+	@Pattern(regexp = "^\\s*$|^\\+?(\\d ?){9,15}$", message = "Zadajte telefónne číslo v tvare +421 900 000 000.")
 	private String phone;
 
 	@NotBlank(message = "Zadajte ulicu a číslo domu.")
@@ -22,7 +22,7 @@ public class CheckoutDto {
 	private String city;
 
 	@NotBlank(message = "Zadajte PSČ.")
-	@Pattern(regexp = "^\\s*$|^\\d{3} ?\\d{2}$", message = "PSČ zadajte v tvare 949 01.")
+	@Pattern(regexp = "^\\s*$|^(949|950) ?\\d{2}$", message = "Zadajte PSČ v Nitre, napríklad 949 01.")
 	private String postalCode;
 
 	@NotNull(message = "Vyberte spôsob platby.")

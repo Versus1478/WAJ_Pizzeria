@@ -2,7 +2,7 @@
 <html lang="sk" xmlns:th="http://www.thymeleaf.org">
 <body>
 
-<div class="board board-delivery" th:fragment="board">
+<div class="board" th:fragment="board">
 	<section class="board-group" aria-labelledby="g-new">
 		<h2 id="g-new">Na vyzdvihnutie <span class="board-count" th:text="${#lists.size(board.ready)}">0</span></h2>
 		<p class="board-empty" th:if="${#lists.isEmpty(board.ready)}">Nič nečaká na vyzdvihnutie.</p>
@@ -28,45 +28,45 @@
 </div>
 
 <div class="order-item board-row dlv-row" th:fragment="row(o)" th:classappend="${o.urgency}" th:id="'objednavka-' + ${o.id}" th:attr="data-group=${o.group}, data-order-id=${o.id}">
-		<div class="dlv-head">
-			<h3 th:text="'Objednávka #' + ${o.id}">Objednávka #21</h3>
-			<p class="board-time" th:title="${o.statusLabel}">
-				<th:block th:if="${o.canTake}"><svg th:replace="~{fragments/icons :: bag}"></svg></th:block>
-				<th:block th:unless="${o.canTake}"><svg th:replace="~{fragments/icons :: truck}"></svg></th:block>
-				<span class="visually-hidden" th:text="${o.statusLabel} + ': '">Čaká na vyzdvihnutie: </span><span th:text="${o.waitLabel}">3 min</span>
-			</p>
+	<div class="dlv-head">
+		<h3 th:text="'Objednávka #' + ${o.id}">Objednávka #21</h3>
+		<p class="board-time" th:title="${o.statusLabel}">
+			<th:block th:if="${o.canTake}"><svg th:replace="~{fragments/icons :: bag}"></svg></th:block>
+			<th:block th:unless="${o.canTake}"><svg th:replace="~{fragments/icons :: truck}"></svg></th:block>
+			<span class="visually-hidden" th:text="${o.statusLabel} + ': '">Čaká na vyzdvihnutie: </span><span th:text="${o.waitLabel}">3 min</span>
+		</p>
+	</div>
+
+	<ul class="dlv-facts">
+		<li><svg th:replace="~{fragments/icons :: pin}"></svg><span><strong th:text="${o.street}">Štúrova 12</strong><small th:text="${o.cityLine}">949 01 Nitra</small></span></li>
+		<li th:classappend="${o.cash} ? 'is-cash'">
+			<th:block th:if="${o.cash}"><svg th:replace="~{fragments/icons :: cash}"></svg></th:block>
+			<th:block th:unless="${o.cash}"><svg th:replace="~{fragments/icons :: card}"></svg></th:block>
+			<span><strong th:text="${#numbers.formatDecimal(o.totalPrice, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">36,80 €</strong><small th:text="${o.cash} ? 'vybrať v hotovosti' : 'kartou pri doručení'">vybrať v hotovosti</small></span>
+		</li>
+		<li><svg th:replace="~{fragments/icons :: user}"></svg><span th:text="${o.customerName}">Ján Novák</span></li>
+		<li><svg th:replace="~{fragments/icons :: box}"></svg><span th:title="${#strings.listJoin(o.items.![quantity + '× ' + pizzaName], ', ')}" th:text="${o.itemsLabel}">4 kusy</span></li>
+		<li class="dlv-note" th:if="${o.note != null}"><svg th:replace="~{fragments/icons :: note}"></svg><span><span class="visually-hidden">Poznámka: </span><span th:text="${o.note}">Zvonček nefunguje.</span></span></li>
+	</ul>
+
+	<div class="dlv-end">
+		<div class="board-tools">
+			<th:block th:if="${o.canTake or o.canDeliver}">
+				<a class="icon-btn" th:href="${o.mapUrl}" target="_blank" rel="noopener" title="Otvoriť v mapách" aria-label="Otvoriť adresu v mapách"><svg th:replace="~{fragments/icons :: map}"></svg></a>
+				<a class="icon-btn" th:href="${o.phoneHref}" th:title="${o.phone}" th:attr="aria-label='Zavolať ' + ${o.phone}"><svg th:replace="~{fragments/icons :: phone}"></svg></a>
+			</th:block>
 		</div>
-
-		<ul class="dlv-facts">
-			<li><svg th:replace="~{fragments/icons :: pin}"></svg><span><strong th:text="${o.street}">Štúrova 12</strong><small th:text="${o.cityLine}">949 01 Nitra</small></span></li>
-			<li th:classappend="${o.cash} ? 'is-cash'">
-				<th:block th:if="${o.cash}"><svg th:replace="~{fragments/icons :: cash}"></svg></th:block>
-				<th:block th:unless="${o.cash}"><svg th:replace="~{fragments/icons :: card}"></svg></th:block>
-				<span><strong th:text="${#numbers.formatDecimal(o.totalPrice, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">36,80 €</strong><small th:text="${o.cash} ? 'vybrať v hotovosti' : 'kartou pri doručení'">vybrať v hotovosti</small></span>
-			</li>
-			<li><svg th:replace="~{fragments/icons :: user}"></svg><span th:text="${o.customerName}">Ján Novák</span></li>
-			<li><svg th:replace="~{fragments/icons :: box}"></svg><span th:title="${#strings.listJoin(o.items.![quantity + '× ' + pizzaName], ', ')}" th:text="${o.itemsLabel}">4 kusy</span></li>
-			<li class="dlv-note" th:if="${o.note != null}"><svg th:replace="~{fragments/icons :: note}"></svg><span><span class="visually-hidden">Poznámka: </span><span th:text="${o.note}">Zvonček nefunguje.</span></span></li>
-		</ul>
-
-		<div class="dlv-end">
-			<div class="board-tools">
-				<th:block th:if="${o.canTake or o.canDeliver}">
-					<a class="icon-btn" th:href="${o.mapUrl}" target="_blank" rel="noopener" title="Otvoriť v mapách" aria-label="Otvoriť adresu v mapách"><svg th:replace="~{fragments/icons :: map}"></svg></a>
-					<a class="icon-btn" th:href="${o.phoneHref}" th:title="${o.phone}" th:attr="aria-label='Zavolať ' + ${o.phone}"><svg th:replace="~{fragments/icons :: phone}"></svg></a>
-				</th:block>
-			</div>
-			<div class="board-action">
-				<form method="post" th:if="${o.canTake}" th:action="@{/kurier/objednavky/{id}/prevziat(id=${o.id})}">
-					<button class="btn" type="submit">Prevziať</button>
-				</form>
-				<form method="post" th:if="${o.canDeliver}" th:action="@{/kurier/objednavky/{id}/dorucena(id=${o.id})}">
-					<button class="btn btn-ready" type="submit">Doručené</button>
-				</form>
-				<p class="board-state" th:if="${!o.canTake and !o.canDeliver}"><svg th:replace="~{fragments/icons :: truck}"></svg><span th:text="${o.courierLabel}">Lucia Molnárová</span></p>
-			</div>
+		<div class="board-action">
+			<form method="post" th:if="${o.canTake}" th:action="@{/kurier/objednavky/{id}/prevziat(id=${o.id})}">
+				<button class="btn" type="submit">Prevziať</button>
+			</form>
+			<form method="post" th:if="${o.canDeliver}" th:action="@{/kurier/objednavky/{id}/dorucena(id=${o.id})}">
+				<button class="btn btn-ready" type="submit">Doručené</button>
+			</form>
+			<p class="board-state" th:if="${!o.canTake and !o.canDeliver}"><svg th:replace="~{fragments/icons :: truck}"></svg><span th:text="${o.courierLabel}">Lucia Molnárová</span></p>
 		</div>
 	</div>
+</div>
 
 </body>
 </html>

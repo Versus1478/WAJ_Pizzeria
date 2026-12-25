@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<li class="order-item manage-row" th:fragment="row(p)" th:classappend="${!p.active} ? 'is-retired'">
+	<span class="thumb" aria-hidden="true">
+		<img th:if="${p.imageUrl != null}" th:src="@{${p.imageUrl}}" alt="">
+		<span th:unless="${p.imageUrl != null}" th:text="${#strings.substring(p.name, 0, 1)}">M</span>
+	</span>
+	<div class="order-item-main">
+		<p class="order-item-title">
+			<a th:if="${p.active}" th:href="@{/ponuka/{slug}(slug=${p.slug})}" th:text="${p.name}">Margherita</a>
+			<span th:unless="${p.active}" th:text="${p.name}">Margherita</span>
+		</p>
+		<p class="order-item-sub">
+			<span th:if="${p.minPrice != null}" th:text="${#numbers.formatDecimal(p.minPrice, 1, 'WHITESPACE', 2, 'COMMA')} + ' – ' + ${#numbers.formatDecimal(p.maxPrice, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">5,90 – 9,90 €</span>
+			<span th:text="${p.ingredientsLabel}">3 ingrediencie</span>
+		</p>
+	</div>
+	<div class="manage-tools">
+		<a class="icon-btn" title="Upraviť" th:href="@{/kuchar/pizzy/{id}/upravit(id=${p.id})}" th:attr="aria-label='Upraviť ' + ${p.name}"><svg th:replace="~{fragments/icons :: edit}"></svg></a>
+		<form method="post" th:if="${p.active}" th:action="@{/kuchar/pizzy/{id}/vyradit(id=${p.id})}" onsubmit="return confirm('Naozaj vyradiť túto pizzu z ponuky?')">
+			<button class="icon-btn" type="submit" title="Vyradiť z ponuky" th:attr="aria-label='Vyradiť z ponuky ' + ${p.name}"><svg th:replace="~{fragments/icons :: archive}"></svg></button>
+		</form>
+		<form method="post" th:unless="${p.active}" th:action="@{/kuchar/pizzy/{id}/obnovit(id=${p.id})}">
+			<button class="icon-btn" type="submit" title="Vrátiť do ponuky" th:attr="aria-label='Vrátiť do ponuky ' + ${p.name}"><svg th:replace="~{fragments/icons :: repeat}"></svg></button>
+		</form>
+	</div>
+</li>
+
+</body>
+</html>

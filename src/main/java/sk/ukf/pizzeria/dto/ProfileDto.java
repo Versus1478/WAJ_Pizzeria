@@ -17,7 +17,7 @@ public class ProfileDto {
 	private String lastName;
 
 	@NotBlank(message = "Zadajte telefónne číslo.")
-	@Pattern(regexp = "^\\s*$|^\\+?[0-9 ]{9,20}$", message = "Zadajte telefónne číslo v tvare +421 900 000 000.")
+	@Pattern(regexp = "^\\s*$|^\\+?(\\d ?){9,15}$", message = "Zadajte telefónne číslo v tvare +421 900 000 000.")
 	private String phone;
 
 	@Size(max = 255, message = "Ulica môže mať najviac 255 znakov.")

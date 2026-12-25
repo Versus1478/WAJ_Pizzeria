@@ -8,6 +8,7 @@ public class IngredientAdminDto {
 	private boolean vegan;
 	private boolean pizzaBase;
 	private long pizzaCount;
+	private String usageLabel;
 
 	public IngredientAdminDto() {
 	}
@@ -58,6 +59,14 @@ public class IngredientAdminDto {
 
 	public void setPizzaCount(long pizzaCount) {
 		this.pizzaCount = pizzaCount;
+	}
+
+	public String getUsageLabel() {
+		return usageLabel;
+	}
+
+	public void setUsageLabel(String usageLabel) {
+		this.usageLabel = usageLabel;
 	}
 
 }

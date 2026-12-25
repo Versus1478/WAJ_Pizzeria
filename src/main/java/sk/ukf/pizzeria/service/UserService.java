@@ -17,6 +17,8 @@ import sk.ukf.pizzeria.exception.ResourceNotFoundException;
 import sk.ukf.pizzeria.repository.RoleRepository;
 import sk.ukf.pizzeria.repository.UserRepository;
 
+import java.util.Locale;
+
 @Service
 public class UserService {
 
@@ -123,7 +125,7 @@ public class UserService {
 	}
 
 	private String normalizeEmail(String email) {
-		return email == null ? "" : email.trim().toLowerCase();
+		return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
 	}
 
 }

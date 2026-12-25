@@ -7,10 +7,11 @@ public class PizzaAdminDto {
 	private Long id;
 	private String name;
 	private String slug;
+	private String imageUrl;
 	private boolean active;
 	private BigDecimal minPrice;
 	private BigDecimal maxPrice;
-	private int ingredientCount;
+	private String ingredientsLabel;
 
 	public PizzaAdminDto() {
 	}
@@ -39,6 +40,14 @@ public class PizzaAdminDto {
 		this.slug = slug;
 	}
 
+	public String getImageUrl() {
+		return imageUrl;
+	}
+
+	public void setImageUrl(String imageUrl) {
+		this.imageUrl = imageUrl;
+	}
+
 	public boolean isActive() {
 		return active;
 	}
@@ -63,12 +72,12 @@ public class PizzaAdminDto {
 		this.maxPrice = maxPrice;
 	}
 
-	public int getIngredientCount() {
-		return ingredientCount;
+	public String getIngredientsLabel() {
+		return ingredientsLabel;
 	}
 
-	public void setIngredientCount(int ingredientCount) {
-		this.ingredientCount = ingredientCount;
+	public void setIngredientsLabel(String ingredientsLabel) {
+		this.ingredientsLabel = ingredientsLabel;
 	}
 
 }

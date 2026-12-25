@@ -14,99 +14,102 @@
 			<a th:href="@{/objednavky}">Všetky objednávky</a>
 		</div>
 
-		<p class="alert alert-success" role="status" th:if="${flashSuccess}" th:text="${flashSuccess}">Hotovo.</p>
-		<p class="alert alert-error" role="alert" th:if="${flashError}" th:text="${flashError}">Chyba.</p>
+		<div th:replace="~{fragments/layout :: messages}"></div>
 
-		<section class="track-panel" th:unless="${order.cancelled}" th:classappend="${order.progressStep == 4} ? 'is-delivered'" aria-label="Priebeh objednávky">
-			<ol class="tracker">
-				<li th:each="label, st : ${order.stageLabels}"
-					th:classappend="${st.index lt order.progressStep ? 'done' : (st.index == order.progressStep ? 'current' : '')}"
-					th:attr="aria-current=${st.index == order.progressStep} ? 'step'"
-					th:text="${label}">Nová</li>
-			</ol>
-		</section>
-		<div class="cancel-note" th:if="${order.cancelled}">
-			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg>
-			<p><strong>Zrušená objednávka</strong><span>Táto objednávka sa nebude pripravovať ani doručovať.</span></p>
-		</div>
-
-		<div class="order-layout">
-			<div>
-				<div class="ticket">
-					<div class="ticket-head">
-						<h2>Položky</h2>
-						<time th:text="'Vytvorená ' + ${#temporals.format(order.createdAt, 'd. M. yyyy, HH:mm')}">Vytvorená 1. 12. 2026, 12:00</time>
-					</div>
-					<ul class="receipt">
-						<li class="receipt-line" th:each="i : ${order.items}">
-							<div class="receipt-main">
-								<span><strong th:text="${i.quantity} + ' ×'">2 ×</strong> <span th:text="${i.pizzaName}">Margherita</span></span>
-								<span class="leader" aria-hidden="true"></span>
-								<span class="receipt-price" th:text="${#numbers.formatDecimal(i.lineTotal, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">11,80 €</span>
-							</div>
-							<small th:text="${i.sizeLabel} + ', ' + ${i.diameterCm} + ' cm, ' + ${#numbers.formatDecimal(i.unitPrice, 1, 'WHITESPACE', 2, 'COMMA')} + ' € za kus'">Malá, 25 cm, 5,90 € za kus</small>
-						</li>
-					</ul>
-					<dl class="receipt-sums" th:if="${order.usedDiscountCode != null}">
-						<div>
-							<dt>Medzisúčet</dt>
-							<dd th:text="${#numbers.formatDecimal(order.subtotal, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">21,00 €</dd>
-						</div>
-						<div>
-							<dt th:text="'Zľava 10 % (kód ' + ${order.usedDiscountCode} + ')'">Zľava 10 %</dt>
-							<dd th:text="'−' + ${#numbers.formatDecimal(order.discountAmount, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">−2,10 €</dd>
-						</div>
-					</dl>
-					<p class="receipt-total"><span>Spolu</span><strong th:text="${#numbers.formatDecimal(order.totalPrice, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">18,90 €</strong></p>
-					<form class="reorder" method="post" th:action="@{/objednavky/{id}/znova(id=${order.id})}">
-						<button class="btn" type="submit"><svg th:replace="~{fragments/icons :: repeat}"></svg>Objednať znova</button>
-					</form>
-				</div>
-
-				<div class="coupon" th:if="${order.discountCodeToShow != null}">
-					<h2>Váš zľavový kód</h2>
-					<p class="coupon-code" th:text="${order.discountCodeToShow}">ZLAVA-ABC123</p>
-					<p>Použite ho pri ďalšej objednávke a ušetríte 10 %. Kód platí raz.</p>
-				</div>
+		<div id="order-live" th:attr="data-step=${order.progressStep}, data-finished=${order.finished}" data-refresh-ms="8000">
+			<section class="track-panel" th:unless="${order.cancelled}" th:classappend="${order.progressStep == 4} ? 'is-delivered'" aria-label="Priebeh objednávky">
+				<ol class="tracker">
+					<li th:each="label, st : ${order.stageLabels}"
+						th:classappend="${st.index lt order.progressStep ? 'done' : (st.index == order.progressStep ? 'current' : '')}"
+						th:attr="aria-current=${st.index == order.progressStep} ? 'step'"
+						th:text="${label}">Nová</li>
+				</ol>
+			</section>
+			<div class="cancel-note" th:if="${order.cancelled}">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg>
+				<p><strong>Zrušená objednávka</strong><span>Táto objednávka sa nebude pripravovať ani doručovať.</span></p>
 			</div>
 
-			<div class="order-side">
-				<section class="side-card">
-					<h2>Doručenie a platba</h2>
-					<dl class="facts">
-						<dt>Meno</dt>
-						<dd th:text="${order.customerName}">Meno Priezvisko</dd>
-						<dt>Adresa</dt>
-						<dd th:text="${order.deliveryStreet} + ', ' + ${order.deliveryPostalCode} + ' ' + ${order.deliveryCity}">Ulica 1, 949 01 Nitra</dd>
-						<dt>Telefón</dt>
-						<dd th:text="${order.customerPhone}">+421 900 000 000</dd>
-						<dt>E-mail</dt>
-						<dd th:text="${order.customerEmail}">email@example.sk</dd>
-						<dt>Platba</dt>
-						<dd th:text="${order.paymentLabel}">Hotovosť</dd>
-						<dt th:if="${order.note != null}">Poznámka</dt>
-						<dd th:if="${order.note != null}" th:text="${order.note}">Poznámka</dd>
-					</dl>
-				</section>
-				<section class="side-card">
-					<h2>História stavov</h2>
-					<ol class="timeline">
-						<li th:each="h : ${order.history}">
-							<strong th:text="${h.statusLabel}">Nová</strong>
-							<time th:text="${#temporals.format(h.changedAt, 'd. M. yyyy, HH:mm')}">1. 12. 2026, 12:00</time>
-							<span class="timeline-who" th:text="${h.changedByName}">Meno Priezvisko</span>
-						</li>
-					</ol>
-					<form method="post" th:if="${order.canCancel}" th:action="@{/objednavky/{id}/zrusit(id=${order.id})}" onsubmit="return confirm('Naozaj chcete zrušiť túto objednávku?');">
-						<button class="btn btn-outline" type="submit">Zrušiť objednávku</button>
-					</form>
-				</section>
+			<div class="order-layout">
+				<div>
+					<div class="ticket">
+						<div class="ticket-head">
+							<h2>Položky</h2>
+							<time th:text="'Vytvorená ' + ${#temporals.format(order.createdAt, 'd. M. yyyy, HH:mm')}">Vytvorená 1. 12. 2026, 12:00</time>
+						</div>
+						<ul class="receipt">
+							<li class="receipt-line" th:each="i : ${order.items}">
+								<div class="receipt-main">
+									<span><strong th:text="${i.quantity} + ' ×'">2 ×</strong> <span th:text="${i.pizzaName}">Margherita</span></span>
+									<span class="leader" aria-hidden="true"></span>
+									<span class="receipt-price" th:text="${#numbers.formatDecimal(i.lineTotal, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">11,80 €</span>
+								</div>
+								<small th:text="${i.sizeLabel} + ', ' + ${i.diameterCm} + ' cm, ' + ${#numbers.formatDecimal(i.unitPrice, 1, 'WHITESPACE', 2, 'COMMA')} + ' € za kus'">Malá, 25 cm, 5,90 € za kus</small>
+							</li>
+						</ul>
+						<dl class="receipt-sums" th:if="${order.discountAmount > 0}">
+							<div>
+								<dt>Medzisúčet</dt>
+								<dd th:text="${#numbers.formatDecimal(order.subtotal, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">21,00 €</dd>
+							</div>
+							<div>
+								<dt th:text="${order.usedDiscountCode != null} ? 'Zľava 10 % (kód ' + ${order.usedDiscountCode} + ')' : 'Zľava 10 %'">Zľava 10 %</dt>
+								<dd th:text="'−' + ${#numbers.formatDecimal(order.discountAmount, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">−2,10 €</dd>
+							</div>
+						</dl>
+						<p class="receipt-total"><span>Spolu</span><strong th:text="${#numbers.formatDecimal(order.totalPrice, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">18,90 €</strong></p>
+						<form class="ticket-action" method="post" th:if="${order.finished}" th:action="@{/objednavky/{id}/znova(id=${order.id})}">
+							<button class="btn" type="submit"><svg th:replace="~{fragments/icons :: repeat}"></svg>Objednať znova</button>
+						</form>
+						<form class="ticket-action" method="post" th:if="${order.canCancel}" th:action="@{/objednavky/{id}/zrusit(id=${order.id})}" onsubmit="return confirm('Naozaj chcete zrušiť túto objednávku?');">
+							<button class="btn btn-outline" type="submit">Zrušiť objednávku</button>
+						</form>
+					</div>
+
+					<div class="coupon" th:if="${order.discountCodeToShow != null}">
+						<h2>Váš zľavový kód</h2>
+						<p class="coupon-code" th:text="${order.discountCodeToShow}">ZLAVA-ABC123</p>
+						<p>Použite ho pri ďalšej objednávke a ušetríte 10 %. Kód platí raz.</p>
+					</div>
+				</div>
+
+				<div class="order-side">
+					<section class="side-card">
+						<h2>Doručenie a platba</h2>
+						<dl class="facts">
+							<dt>Meno</dt>
+							<dd th:text="${order.customerName}">Meno Priezvisko</dd>
+							<dt>Adresa</dt>
+							<dd th:text="${order.deliveryStreet} + ', ' + ${order.deliveryPostalCode} + ' ' + ${order.deliveryCity}">Ulica 1, 949 01 Nitra</dd>
+							<dt>Telefón</dt>
+							<dd th:text="${order.customerPhone}">+421 900 000 000</dd>
+							<dt>E-mail</dt>
+							<dd th:text="${order.customerEmail}">email@example.sk</dd>
+							<dt>Platba</dt>
+							<dd th:text="${order.paymentLabel}">Hotovosť</dd>
+							<dt th:if="${order.note != null}">Poznámka</dt>
+							<dd th:if="${order.note != null}" th:text="${order.note}">Poznámka</dd>
+						</dl>
+					</section>
+					<section class="side-card">
+						<h2>História stavov</h2>
+						<ol class="timeline">
+							<li th:each="h : ${order.history}">
+								<strong th:text="${h.statusLabel}">Nová</strong>
+								<time th:text="${#temporals.format(h.changedAt, 'd. M. yyyy, HH:mm')}">1. 12. 2026, 12:00</time>
+								<span class="timeline-who" th:text="${h.changedByName}">Meno Priezvisko</span>
+							</li>
+						</ol>
+					</section>
+				</div>
 			</div>
 		</div>
 	</div>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<script th:src="@{/js/order-tracker.js}" defer></script>
 
 </body>
 </html>

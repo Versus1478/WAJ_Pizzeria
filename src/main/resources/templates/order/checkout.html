@@ -15,7 +15,7 @@
 		</div>
 
 		<div class="checkout">
-			<form method="post" th:action="@{/objednavka}" th:object="${form}" novalidate data-submit-once>
+			<form method="post" th:action="@{/objednavka}" th:object="${form}" novalidate>
 				<p class="alert alert-error" role="alert" th:each="err : ${#fields.globalErrors()}" th:text="${err}">Chyba</p>
 
 				<section class="form-section">
@@ -63,8 +63,9 @@
 							<legend class="visually-hidden">Spôsob platby</legend>
 							<label class="pay-option" th:each="m : ${paymentMethods}">
 								<input type="radio" th:field="*{paymentMethod}" th:value="${m}">
+								<th:block th:if="${m.name() == 'CASH'}"><svg th:replace="~{fragments/icons :: cash}"></svg></th:block>
+								<th:block th:unless="${m.name() == 'CASH'}"><svg th:replace="~{fragments/icons :: card}"></svg></th:block>
 								<strong th:text="${m.label}">Hotovosť</strong>
-								<span th:text="${m.name() == 'CASH'} ? 'Kuriérovi pri dverách.' : 'Kartou pri prevzatí.'">Kuriérovi pri dverách.</span>
 							</label>
 						</fieldset>
 						<p class="field-error" th:if="${#fields.hasErrors('paymentMethod')}" th:errors="*{paymentMethod}">Chyba</p>
@@ -79,14 +80,17 @@
 					<div class="form-field">
 						<label for="discountCode">Kód (nepovinné)</label>
 						<input id="discountCode" type="text" th:field="*{discountCode}" th:classappend="${#fields.hasErrors('discountCode')} ? 'has-error'" maxlength="16" autocomplete="off">
-						<p class="field-hint">Zníži cenu tejto objednávky o 10 %. Každý kód sa dá použiť raz.</p>
+						<p class="field-hint" th:if="${unusedCode == null}">Zníži cenu tejto objednávky o 10 %. Každý kód sa dá použiť raz.</p>
+						<p class="field-hint" th:if="${unusedCode != null}">
+							Máte nepoužitý kód <button class="code-fill" type="button" data-fill="discountCode" th:attr="data-value=${unusedCode}" th:text="${unusedCode}">ZLAVA-ABC123</button>.
+							S ním zaplatíte <strong th:text="${#numbers.formatDecimal(priceWithDiscount, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">24,48 €</strong>.
+						</p>
 						<p class="field-error" th:if="${#fields.hasErrors('discountCode')}" th:errors="*{discountCode}">Chyba</p>
 					</div>
 				</section>
 
 				<div class="form-actions">
 					<button class="btn" type="submit" data-sending-text="Odosielam…">Odoslať objednávku</button>
-					<a th:href="@{/kosik}">Späť do košíka</a>
 				</div>
 			</form>
 
@@ -95,17 +99,15 @@
 					<h2>Vaša objednávka</h2>
 					<ul class="receipt">
 						<li class="receipt-line" th:each="i : ${cart.items}">
-							<span class="receipt-name">
-								<strong th:text="${i.quantity} + ' ×'">2 ×</strong>
-								<span th:text="${i.pizzaName}">Margherita</span>
-								<small th:text="${i.sizeLabel} + ', ' + ${i.diameterCm} + ' cm'">Malá, 25 cm</small>
-							</span>
-							<span class="leader" aria-hidden="true"></span>
-							<span class="receipt-price" th:text="${#numbers.formatDecimal(i.lineTotal, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">11,80 €</span>
+							<div class="receipt-main">
+								<span><strong th:text="${i.quantity} + ' ×'">2 ×</strong> <span th:text="${i.pizzaName}">Margherita</span></span>
+								<span class="leader" aria-hidden="true"></span>
+								<span class="receipt-price" th:text="${#numbers.formatDecimal(i.lineTotal, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">11,80 €</span>
+							</div>
+							<small th:text="${i.sizeLabel} + ', ' + ${i.diameterCm} + ' cm'">Malá, 25 cm</small>
 						</li>
 					</ul>
 					<p class="receipt-total"><span>Spolu</span><strong th:text="${#numbers.formatDecimal(cart.total, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">23,60 €</strong></p>
-					<p class="field-hint">Zľavu z kódu odpočítame po odoslaní objednávky.</p>
 				</div>
 			</aside>
 		</div>

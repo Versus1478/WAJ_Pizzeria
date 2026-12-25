@@ -15,6 +15,12 @@ document.addEventListener('DOMContentLoaded', function () {
 		setOpen(!header.classList.contains('is-open'));
 	});
 
+	document.addEventListener('click', function (event) {
+		if (!header.contains(event.target)) {
+			setOpen(false);
+		}
+	});
+
 	document.addEventListener('keydown', function (event) {
 		if (event.key === 'Escape' && header.classList.contains('is-open')) {
 			setOpen(false);

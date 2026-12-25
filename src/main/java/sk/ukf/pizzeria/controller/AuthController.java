@@ -9,6 +9,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import sk.ukf.pizzeria.dto.RegistrationDto;
 import sk.ukf.pizzeria.exception.EmailAlreadyUsedException;
 import sk.ukf.pizzeria.service.UserService;
@@ -42,7 +43,8 @@ public class AuthController {
 	@PostMapping("/registracia")
 	public String register(Authentication authentication,
 						   @Valid @ModelAttribute("registration") RegistrationDto registration,
-						   BindingResult bindingResult) {
+						   BindingResult bindingResult,
+						   RedirectAttributes redirectAttributes) {
 		if (isLoggedIn(authentication)) {
 			return "redirect:/";
 		}
@@ -56,22 +58,19 @@ public class AuthController {
 			bindingResult.rejectValue("email", "duplicate", "Účet s týmto e-mailom už existuje.");
 		}
 
-		if (bindingResult.hasErrors()) {
-			registration.setPassword(null);
-			registration.setPasswordConfirm(null);
-			return "auth/register";
+		if (!bindingResult.hasErrors()) {
+			try {
+				userService.registerCustomer(registration);
+				redirectAttributes.addFlashAttribute("flashSuccess", "Registrácia prebehla úspešne. Teraz sa môžete prihlásiť.");
+				return "redirect:/prihlasenie";
+			} catch (EmailAlreadyUsedException e) {
+				bindingResult.rejectValue("email", "duplicate", "Účet s týmto e-mailom už existuje.");
+			}
 		}
 
-		try {
-			userService.registerCustomer(registration);
-		} catch (EmailAlreadyUsedException e) {
-			bindingResult.rejectValue("email", "duplicate", "Účet s týmto e-mailom už existuje.");
-			registration.setPassword(null);
-			registration.setPasswordConfirm(null);
-			return "auth/register";
-		}
-
-		return "redirect:/prihlasenie?registrovany";
+		registration.setPassword(null);
+		registration.setPasswordConfirm(null);
+		return "auth/register";
 	}
 
 	private boolean isLoggedIn(Authentication authentication) {

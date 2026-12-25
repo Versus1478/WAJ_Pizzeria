@@ -21,7 +21,7 @@ public class PizzaSize {
 	@Column(name = "size", nullable = false)
 	private PizzaSizeType size;
 
-	@Column(name = "diameter_cm", nullable = false)
+	@Column(name = "diameter_cm", columnDefinition = "SMALLINT", nullable = false)
 	private Integer diameterCm;
 
 	@Column(name = "price", precision = 10, scale = 2, nullable = false)

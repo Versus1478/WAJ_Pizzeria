@@ -13,19 +13,19 @@ public class UserProfile {
 	private Long id;
 
 	@OneToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "user_id", nullable = false)
+	@JoinColumn(name = "user_id", nullable = false, unique = true)
 	private User user;
 
-	@Column(name = "phone")
+	@Column(name = "phone", length = 32, nullable = false)
 	private String phone;
 
 	@Column(name = "street")
 	private String street;
 
-	@Column(name = "city")
+	@Column(name = "city", length = 128)
 	private String city;
 
-	@Column(name = "postal_code")
+	@Column(name = "postal_code", length = 10)
 	private String postalCode;
 
 	@Column(name = "created_at", insertable = false, updatable = false)

@@ -6,23 +6,15 @@ import java.util.List;
 
 public class PizzaSummaryDto {
 
-	private Long id;
 	private String name;
 	private String slug;
 	private String description;
 	private String imageUrl;
 	private BigDecimal minPrice;
 	private List<TagDto> tags = new ArrayList<>();
+	private List<PizzaSizeDto> sizes = new ArrayList<>();
 
 	public PizzaSummaryDto() {
-	}
-
-	public Long getId() {
-		return id;
-	}
-
-	public void setId(Long id) {
-		this.id = id;
 	}
 
 	public String getName() {
@@ -71,6 +63,14 @@ public class PizzaSummaryDto {
 
 	public void setTags(List<TagDto> tags) {
 		this.tags = tags;
+	}
+
+	public List<PizzaSizeDto> getSizes() {
+		return sizes;
+	}
+
+	public void setSizes(List<PizzaSizeDto> sizes) {
+		this.sizes = sizes;
 	}
 
 }

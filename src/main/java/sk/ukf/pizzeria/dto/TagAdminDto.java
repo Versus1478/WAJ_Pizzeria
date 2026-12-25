@@ -6,6 +6,7 @@ public class TagAdminDto {
 	private String name;
 	private String slug;
 	private long pizzaCount;
+	private String usageLabel;
 
 	public TagAdminDto() {
 	}
@@ -40,6 +41,14 @@ public class TagAdminDto {
 
 	public void setPizzaCount(long pizzaCount) {
 		this.pizzaCount = pizzaCount;
+	}
+
+	public String getUsageLabel() {
+		return usageLabel;
+	}
+
+	public void setUsageLabel(String usageLabel) {
+		this.usageLabel = usageLabel;
 	}
 
 }

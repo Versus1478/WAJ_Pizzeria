@@ -51,11 +51,11 @@ document.addEventListener('DOMContentLoaded', function () {
 	}
 
 	function refresh() {
-		if (busy || document.hidden) {
+		if (busy) {
 			return;
 		}
 		busy = true;
-		fetch(url, { credentials: 'same-origin', headers: { 'X-Requested-With': 'fetch' } })
+		fetch(url, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
 			.then(function (response) {
 				if (response.redirected) {
 					window.location.href = response.url;

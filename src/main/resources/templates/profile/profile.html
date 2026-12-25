@@ -9,6 +9,8 @@
 
 <main id="obsah">
 	<div class="container page">
+		<div th:replace="~{fragments/layout :: messages}"></div>
+
 		<section class="form-card form-card-wide">
 			<div class="profile-head">
 				<span class="avatar avatar-lg" aria-hidden="true" th:text="${currentUser.initials}">JN</span>
@@ -17,18 +19,11 @@
 					<p class="profile-head-meta"><strong th:text="${currentUser.displayName}">Meno Priezvisko</strong> · <span th:text="${currentUser.username}">e-mail</span></p>
 				</div>
 			</div>
-			<p class="form-intro" th:if="${showAddress}">Tu upravíte svoje osobné údaje a adresu doručenia.</p>
-			<p class="form-intro" th:unless="${showAddress}">Tu upravíte svoje meno a kontakt.</p>
-
-			<p class="alert alert-success" role="status" th:if="${param.ulozene}">Údaje boli uložené.</p>
+			<p class="form-intro" th:if="${showAddress}">Tu upravíte svoje osobné údaje a adresu doručenia. E-mail slúži na prihlásenie, preto sa zmeniť nedá.</p>
+			<p class="form-intro" th:unless="${showAddress}">Tu upravíte svoje meno a kontakt. E-mail slúži na prihlásenie, preto sa zmeniť nedá.</p>
 
 			<form method="post" th:action="@{/profil}" th:object="${profile}" novalidate>
 				<div class="form-grid">
-					<div class="form-field form-field-full">
-						<label for="accountEmail">E-mail</label>
-						<input id="accountEmail" type="email" th:value="${currentUser.username}" disabled>
-						<p class="field-hint">E-mail slúži na prihlásenie, preto ho nie je možné zmeniť.</p>
-					</div>
 					<div class="form-field">
 						<label for="firstName">Meno</label>
 						<input id="firstName" type="text" th:field="*{firstName}" th:classappend="${#fields.hasErrors('firstName')} ? 'has-error'" autocomplete="given-name" maxlength="128">
@@ -71,14 +66,12 @@
 			<h2>Zmena hesla</h2>
 			<p class="form-intro">Z bezpečnostných dôvodov zadajte najprv svoje aktuálne heslo.</p>
 
-			<p class="alert alert-success" role="status" th:if="${param.heslo}">Heslo bolo zmenené.</p>
-
 			<form method="post" th:action="@{/profil/heslo}" th:object="${passwordChange}" novalidate>
 				<div class="form-field">
 					<label for="currentPassword">Aktuálne heslo</label>
 					<div class="password-wrap">
 						<input id="currentPassword" type="password" th:field="*{currentPassword}" th:classappend="${#fields.hasErrors('currentPassword')} ? 'has-error'" autocomplete="current-password" maxlength="72">
-						<button class="password-toggle" type="button" data-target="currentPassword" aria-label="Zobraziť heslo" aria-pressed="false"><svg class="icon-show" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="icon-hide" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 19c-6.4 0-10-7-10-7a17.6 17.6 0 0 1 4.1-4.9M9.9 5.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a17.7 17.7 0 0 1-2.2 3.2"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M2 2l20 20"/></svg></button>
+						<button th:replace="~{fragments/layout :: passwordToggle('currentPassword')}"></button>
 					</div>
 					<p class="field-error" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}">Chyba</p>
 				</div>
@@ -87,7 +80,7 @@
 						<label for="newPassword">Nové heslo</label>
 						<div class="password-wrap">
 							<input id="newPassword" type="password" th:field="*{newPassword}" th:classappend="${#fields.hasErrors('newPassword')} ? 'has-error'" autocomplete="new-password" maxlength="72">
-							<button class="password-toggle" type="button" data-target="newPassword" aria-label="Zobraziť heslo" aria-pressed="false"><svg class="icon-show" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="icon-hide" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 19c-6.4 0-10-7-10-7a17.6 17.6 0 0 1 4.1-4.9M9.9 5.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a17.7 17.7 0 0 1-2.2 3.2"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M2 2l20 20"/></svg></button>
+							<button th:replace="~{fragments/layout :: passwordToggle('newPassword')}"></button>
 						</div>
 						<p class="field-error" th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}">Chyba</p>
 					</div>
@@ -95,7 +88,7 @@
 						<label for="newPasswordConfirm">Zopakujte nové heslo</label>
 						<div class="password-wrap">
 							<input id="newPasswordConfirm" type="password" th:field="*{newPasswordConfirm}" th:classappend="${#fields.hasErrors('newPasswordConfirm')} ? 'has-error'" autocomplete="new-password" maxlength="72">
-							<button class="password-toggle" type="button" data-target="newPasswordConfirm" aria-label="Zobraziť heslo" aria-pressed="false"><svg class="icon-show" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="icon-hide" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 19c-6.4 0-10-7-10-7a17.6 17.6 0 0 1 4.1-4.9M9.9 5.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a17.7 17.7 0 0 1-2.2 3.2"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M2 2l20 20"/></svg></button>
+							<button th:replace="~{fragments/layout :: passwordToggle('newPasswordConfirm')}"></button>
 						</div>
 						<p class="field-error" th:if="${#fields.hasErrors('newPasswordConfirm')}" th:errors="*{newPasswordConfirm}">Chyba</p>
 					</div>

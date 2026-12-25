@@ -15,4 +15,5 @@ public enum PizzaSizeType {
 	public String getLabel() {
 		return label;
 	}
+
 }

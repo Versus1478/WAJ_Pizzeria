@@ -12,7 +12,6 @@ import sk.ukf.pizzeria.entity.Cart;
 import sk.ukf.pizzeria.entity.CartItem;
 import sk.ukf.pizzeria.entity.OrderItem;
 import sk.ukf.pizzeria.entity.OrderStatus;
-import sk.ukf.pizzeria.entity.OrderStatusHistory;
 import sk.ukf.pizzeria.entity.Pizza;
 import sk.ukf.pizzeria.entity.PizzaOrder;
 import sk.ukf.pizzeria.entity.PizzaSize;
@@ -27,6 +26,7 @@ import sk.ukf.pizzeria.repository.UserRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.security.SecureRandom;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
@@ -70,13 +70,13 @@ public class OrderService {
 	public Long placeOrder(Long userId, CheckoutDto form) {
 		Cart cart = cartRepository.findByUserIdForUpdate(userId).orElse(null);
 		if (cart == null || cart.getItems().isEmpty()) {
-			throw new OrderException(null, "Košík je prázdny.");
+			throw new OrderException("Košík je prázdny.");
 		}
 		User user = loadUser(userId);
 
 		PizzaOrder order = new PizzaOrder();
 		order.setCustomer(user);
-		order.setStatus(OrderStatus.NEW);
+		order.changeStatus(OrderStatus.NEW, user);
 		order.setCustomerFirstName(user.getFirstName());
 		order.setCustomerLastName(user.getLastName());
 		order.setCustomerEmail(user.getEmail());
@@ -93,7 +93,7 @@ public class OrderService {
 			PizzaSize size = cartItem.getPizzaSize();
 			Pizza pizza = size.getPizza();
 			if (!pizza.isActive()) {
-				throw new OrderException(null, "Pizza „" + pizza.getName() + "“ už nie je v ponuke. Odstráňte ju z košíka.");
+				throw new OrderException("Pizza „" + pizza.getName() + "“ už nie je v ponuke. Odstráňte ju z košíka.");
 			}
 			OrderItem item = new OrderItem();
 			item.setPizzaSize(size);
@@ -110,7 +110,7 @@ public class OrderService {
 		String code = normalizeCode(form.getDiscountCode());
 		if (code != null) {
 			checkDiscountCode(userId, code);
-			discount = subtotal.multiply(DISCOUNT_RATE).setScale(2, RoundingMode.HALF_UP);
+			discount = discountFrom(subtotal);
 			order.setUsedDiscountCode(code);
 		}
 
@@ -118,7 +118,6 @@ public class OrderService {
 		order.setDiscountAmount(discount);
 		order.setTotalPrice(subtotal.subtract(discount));
 		order.setDiscountCode(generateDiscountCode());
-		order.addHistory(historyEntry(null, OrderStatus.NEW, user));
 
 		PizzaOrder saved = orderRepository.saveAndFlush(order);
 		cart.getItems().clear();
@@ -128,6 +127,7 @@ public class OrderService {
 	@Transactional(readOnly = true)
 	public List<OrderSummaryDto> findMyOrders(Long userId) {
 		return orderRepository.findByCustomerIdOrderByCreatedAtDesc(userId).stream()
+				.sorted(Comparator.comparing((PizzaOrder order) -> order.getStatus().isFinished()))
 				.map(this::toSummary)
 				.toList();
 	}
@@ -141,16 +141,28 @@ public class OrderService {
 
 	@Transactional
 	public void cancel(Long userId, Long orderId) {
-		PizzaOrder order = orderRepository.findForUpdate(orderId, userId)
+		PizzaOrder order = orderRepository.findByIdAndCustomerIdForUpdate(orderId, userId)
 				.orElseThrow(() -> new ResourceNotFoundException("Objednávka neexistuje: " + orderId));
 		if (order.getStatus() != OrderStatus.NEW) {
-			throw new OrderException(null, "Objednávku už nemožno zrušiť, pretože sa spracúva alebo je uzavretá.");
+			throw new OrderException("Objednávku už nemožno zrušiť, pretože sa spracúva alebo je uzavretá.");
 		}
-		order.addHistory(historyEntry(OrderStatus.NEW, OrderStatus.CANCELLED, order.getCustomer()));
-		order.setStatus(OrderStatus.CANCELLED);
+		order.changeStatus(OrderStatus.CANCELLED, order.getCustomer());
 		order.setUsedDiscountCode(null);
-		order.setDiscountAmount(BigDecimal.ZERO);
-		order.setTotalPrice(order.getSubtotal());
+	}
+
+	@Transactional(readOnly = true)
+	public String findUnusedDiscountCode(Long userId) {
+		return orderRepository.findUnusedDiscountCodes(userId, OrderStatus.DELIVERED).stream()
+				.findFirst()
+				.orElse(null);
+	}
+
+	public BigDecimal priceWithDiscount(BigDecimal price) {
+		return price.subtract(discountFrom(price));
+	}
+
+	private BigDecimal discountFrom(BigDecimal price) {
+		return price.multiply(DISCOUNT_RATE).setScale(2, RoundingMode.HALF_UP);
 	}
 
 	private void checkDiscountCode(Long userId, String code) {
@@ -186,14 +198,6 @@ public class OrderService {
 		throw new IllegalStateException("Nepodarilo sa vygenerovať jedinečný zľavový kód.");
 	}
 
-	private OrderStatusHistory historyEntry(OrderStatus oldStatus, OrderStatus newStatus, User changedBy) {
-		OrderStatusHistory entry = new OrderStatusHistory();
-		entry.setOldStatus(oldStatus);
-		entry.setNewStatus(newStatus);
-		entry.setChangedBy(changedBy);
-		return entry;
-	}
-
 	private User loadUser(Long userId) {
 		return userRepository.findById(userId)
 				.orElseThrow(() -> new ResourceNotFoundException("Používateľ neexistuje: " + userId));
@@ -227,7 +231,7 @@ public class OrderService {
 		dto.setStatusClass(statusClass(order.getStatus()));
 		dto.setProgressStep(progressStep(order.getStatus()));
 		dto.setTotal(order.getTotalPrice());
-		dto.setItemCount(order.getItems().stream().mapToInt(OrderItem::getQuantity).sum());
+		dto.setItemCount(order.getItemCount());
 
 		List<String> names = order.getItems().stream().map(OrderItem::getPizzaName).distinct().toList();
 		String label = String.join(", ", names.subList(0, Math.min(2, names.size())));
@@ -250,12 +254,11 @@ public class OrderService {
 		OrderDetailDto dto = new OrderDetailDto();
 		dto.setId(order.getId());
 		dto.setCreatedAt(order.getCreatedAt());
-		dto.setStatusLabel(order.getStatus().getLabel());
-		dto.setStatusClass(statusClass(order.getStatus()));
 		dto.setProgressStep(progressStep(order.getStatus()));
 		dto.setStageLabels(List.of(OrderStatus.NEW.getLabel(), OrderStatus.IN_PREPARATION.getLabel(),
 				OrderStatus.READY.getLabel(), OrderStatus.DELIVERING.getLabel(), OrderStatus.DELIVERED.getLabel()));
 		dto.setCanCancel(order.getStatus() == OrderStatus.NEW);
+		dto.setFinished(order.getStatus().isFinished());
 		dto.setCancelled(order.getStatus() == OrderStatus.CANCELLED);
 		dto.setCustomerName(order.getCustomerFirstName() + " " + order.getCustomerLastName());
 		dto.setCustomerEmail(order.getCustomerEmail());
@@ -269,7 +272,9 @@ public class OrderService {
 		dto.setDiscountAmount(order.getDiscountAmount());
 		dto.setTotalPrice(order.getTotalPrice());
 		dto.setUsedDiscountCode(order.getUsedDiscountCode());
-		dto.setDiscountCodeToShow(order.getStatus() == OrderStatus.DELIVERED ? order.getDiscountCode() : null);
+		if (order.getStatus() == OrderStatus.DELIVERED && !orderRepository.existsByUsedDiscountCode(order.getDiscountCode())) {
+			dto.setDiscountCodeToShow(order.getDiscountCode());
+		}
 
 		dto.setItems(order.getItems().stream().map(i -> {
 			OrderItemDto item = new OrderItemDto();

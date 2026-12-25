@@ -3,7 +3,7 @@ package sk.ukf.pizzeria.entity;
 public enum PaymentMethod {
 
 	CASH("Hotovosť"),
-	CARD("Karta pri doručení");
+	CARD("Karta");
 
 	private final String label;
 
@@ -14,4 +14,5 @@ public enum PaymentMethod {
 	public String getLabel() {
 		return label;
 	}
+
 }

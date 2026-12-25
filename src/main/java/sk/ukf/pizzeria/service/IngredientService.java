@@ -8,10 +8,12 @@ import sk.ukf.pizzeria.dto.IngredientAdminDto;
 import sk.ukf.pizzeria.dto.IngredientFormDto;
 import sk.ukf.pizzeria.entity.Ingredient;
 import sk.ukf.pizzeria.exception.DuplicateNameException;
+import sk.ukf.pizzeria.exception.InvalidIngredientException;
 import sk.ukf.pizzeria.exception.ResourceInUseException;
 import sk.ukf.pizzeria.exception.ResourceNotFoundException;
 import sk.ukf.pizzeria.repository.IngredientRepository;
 import sk.ukf.pizzeria.repository.PizzaRepository;
+import sk.ukf.pizzeria.util.TextUtil;
 
 import java.util.HashMap;
 import java.util.List;
@@ -53,6 +55,7 @@ public class IngredientService {
 
 	@Transactional
 	public void create(IngredientFormDto form) {
+		checkVegan(form);
 		String name = form.getName().trim();
 		if (ingredientRepository.existsByNameIgnoreCase(name)) {
 			throw new DuplicateNameException(name);
@@ -68,6 +71,7 @@ public class IngredientService {
 
 	@Transactional
 	public void update(Long id, IngredientFormDto form) {
+		checkVegan(form);
 		Ingredient ingredient = load(id);
 		String name = form.getName().trim();
 		if (ingredientRepository.existsByNameIgnoreCaseAndIdNot(name, id)) {
@@ -99,6 +103,12 @@ public class IngredientService {
 		ingredientRepository.delete(ingredient);
 	}
 
+	private void checkVegan(IngredientFormDto form) {
+		if (form.isVegan() && !form.isVegetarian()) {
+			throw new InvalidIngredientException("Vegánska ingrediencia musí byť aj vegetariánska.");
+		}
+	}
+
 	private void apply(Ingredient ingredient, IngredientFormDto form, String name) {
 		ingredient.setName(name);
 		ingredient.setVegetarian(form.isVegetarian());
@@ -119,6 +129,7 @@ public class IngredientService {
 		dto.setVegan(ingredient.isVegan());
 		dto.setPizzaBase(ingredient.isPizzaBase());
 		dto.setPizzaCount(pizzaCount);
+		dto.setUsageLabel(TextUtil.usage(pizzaCount));
 		return dto;
 	}
 

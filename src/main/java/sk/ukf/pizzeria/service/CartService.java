@@ -74,7 +74,7 @@ public class CartService {
 	}
 
 	@Transactional
-	public void addItem(Long userId, Long pizzaSizeId, int quantity) {
+	public CartItemDto addItem(Long userId, Long pizzaSizeId, int quantity) {
 		checkQuantity(quantity);
 
 		Cart cart = getOrCreateCart(userId);
@@ -91,7 +91,7 @@ public class CartService {
 			item.setQuantity(quantity);
 			cart.addItem(item);
 			cartItemRepository.save(item);
-			return;
+			return toDto(item);
 		}
 
 		int total = existing.getQuantity() + quantity;
@@ -99,6 +99,7 @@ public class CartService {
 			throw new CartException("Jedna položka môže mať v košíku najviac " + MAX_QUANTITY + " ks.");
 		}
 		existing.setQuantity(total);
+		return toDto(existing);
 	}
 
 	@Transactional
@@ -156,10 +157,15 @@ public class CartService {
 	}
 
 	@Transactional
-	public void removeItem(Long userId, Long itemId) {
+	public CartItemDto removeItem(Long userId, Long itemId) {
 		cartRepository.findByUserIdForUpdate(userId);
-		cartItemRepository.findByIdAndCartUserId(itemId, userId)
-				.ifPresent(item -> item.getCart().getItems().remove(item));
+		CartItem item = cartItemRepository.findByIdAndCartUserId(itemId, userId).orElse(null);
+		if (item == null) {
+			return null;
+		}
+		CartItemDto removed = toDto(item);
+		item.getCart().getItems().remove(item);
+		return removed;
 	}
 
 	private CartItem loadOwnItem(Long userId, Long itemId) {

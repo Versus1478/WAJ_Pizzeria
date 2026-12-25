@@ -8,129 +8,117 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import sk.ukf.pizzeria.dto.PizzaAdminDto;
 import sk.ukf.pizzeria.dto.PizzaFormDto;
-import sk.ukf.pizzeria.dto.PizzaSizeFormDto;
 import sk.ukf.pizzeria.entity.PizzaSizeType;
 import sk.ukf.pizzeria.exception.DuplicatePizzaNameException;
 import sk.ukf.pizzeria.exception.InvalidPizzaException;
 import sk.ukf.pizzeria.service.PizzaManagementService;
 
+import java.util.List;
+
 @Controller
 public class CookPizzaController {
 
-	private static final String LIST_URL = "/kuchar/pizzy";
+	private static final String BASE_URL = "/kuchar/pizzy";
+	private static final String LIST_REDIRECT = "redirect:" + BASE_URL;
 	private static final String FORM_VIEW = "cook/pizza-form";
 
-	private final PizzaManagementService pizzaService;
+	private final PizzaManagementService pizzaManagementService;
 
-	public CookPizzaController(PizzaManagementService pizzaService) {
-		this.pizzaService = pizzaService;
+	public CookPizzaController(PizzaManagementService pizzaManagementService) {
+		this.pizzaManagementService = pizzaManagementService;
 	}
 
 	@GetMapping("/kuchar")
 	public String home() {
-		return "redirect:" + LIST_URL;
+		return LIST_REDIRECT;
 	}
 
-	@GetMapping(LIST_URL)
+	@GetMapping(BASE_URL)
 	public String list(Model model) {
-		model.addAttribute("pizzas", pizzaService.findAll());
+		List<PizzaAdminDto> pizzas = pizzaManagementService.findAll();
+		model.addAttribute("activePizzas", pizzas.stream().filter(PizzaAdminDto::isActive).toList());
+		model.addAttribute("retiredPizzas", pizzas.stream().filter(pizza -> !pizza.isActive()).toList());
 		return "cook/pizza-list";
 	}
 
-	@GetMapping(LIST_URL + "/nova")
+	@GetMapping(BASE_URL + "/nova")
 	public String newForm(Model model) {
 		model.addAttribute("form", new PizzaFormDto());
-		prepareForm(model, LIST_URL + "/nova", false);
+		prepareForm(model, BASE_URL + "/nova", false);
 		return FORM_VIEW;
 	}
 
-	@PostMapping(LIST_URL + "/nova")
+	@PostMapping(BASE_URL + "/nova")
 	public String create(@Valid @ModelAttribute("form") PizzaFormDto form,
 						 BindingResult bindingResult,
-						 Model model) {
-		checkSizes(form, bindingResult);
+						 Model model,
+						 RedirectAttributes redirectAttributes) {
 		if (!bindingResult.hasErrors()) {
 			try {
-				pizzaService.create(form);
-				return "redirect:" + LIST_URL + "?vytvorena";
+				pizzaManagementService.create(form);
+				redirectAttributes.addFlashAttribute("flashSuccess", "Pizza bola vytvorená.");
+				return LIST_REDIRECT;
 			} catch (DuplicatePizzaNameException e) {
 				bindingResult.rejectValue("name", "duplicate", "Pizza s týmto názvom už existuje.");
 			} catch (InvalidPizzaException e) {
 				bindingResult.rejectValue(e.getField(), "invalid", e.getMessage());
 			}
 		}
-		prepareForm(model, LIST_URL + "/nova", false);
+		prepareForm(model, BASE_URL + "/nova", false);
 		return FORM_VIEW;
 	}
 
-	@GetMapping(LIST_URL + "/{id}/upravit")
+	@GetMapping(BASE_URL + "/{id}/upravit")
 	public String editForm(@PathVariable("id") Long id, Model model) {
-		model.addAttribute("form", pizzaService.getForm(id));
-		prepareForm(model, LIST_URL + "/" + id + "/upravit", true);
+		model.addAttribute("form", pizzaManagementService.getForm(id));
+		prepareForm(model, BASE_URL + "/" + id + "/upravit", true);
 		return FORM_VIEW;
 	}
 
-	@PostMapping(LIST_URL + "/{id}/upravit")
+	@PostMapping(BASE_URL + "/{id}/upravit")
 	public String update(@PathVariable("id") Long id,
 						 @Valid @ModelAttribute("form") PizzaFormDto form,
 						 BindingResult bindingResult,
-						 Model model) {
-		checkSizes(form, bindingResult);
+						 Model model,
+						 RedirectAttributes redirectAttributes) {
 		if (!bindingResult.hasErrors()) {
 			try {
-				pizzaService.update(id, form);
-				return "redirect:" + LIST_URL + "?upravena";
+				pizzaManagementService.update(id, form);
+				redirectAttributes.addFlashAttribute("flashSuccess", "Zmeny boli uložené.");
+				return LIST_REDIRECT;
 			} catch (DuplicatePizzaNameException e) {
 				bindingResult.rejectValue("name", "duplicate", "Pizza s týmto názvom už existuje.");
 			} catch (InvalidPizzaException e) {
 				bindingResult.rejectValue(e.getField(), "invalid", e.getMessage());
 			}
 		}
-		prepareForm(model, LIST_URL + "/" + id + "/upravit", true);
+		prepareForm(model, BASE_URL + "/" + id + "/upravit", true);
 		return FORM_VIEW;
 	}
 
-	@PostMapping(LIST_URL + "/{id}/vyradit")
-	public String retire(@PathVariable("id") Long id) {
-		pizzaService.retire(id);
-		return "redirect:" + LIST_URL + "?vyradena";
+	@PostMapping(BASE_URL + "/{id}/vyradit")
+	public String retire(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
+		pizzaManagementService.retire(id);
+		redirectAttributes.addFlashAttribute("flashSuccess", "Pizza bola vyradená z ponuky.");
+		return LIST_REDIRECT;
 	}
 
-	@PostMapping(LIST_URL + "/{id}/obnovit")
-	public String restore(@PathVariable("id") Long id) {
-		pizzaService.restore(id);
-		return "redirect:" + LIST_URL + "?obnovena";
-	}
-
-	private void checkSizes(PizzaFormDto form, BindingResult bindingResult) {
-		if (form.getSizes() == null || form.getSizes().size() != PizzaSizeType.values().length) {
-			bindingResult.reject("sizes.invalid", "Neplatné údaje o veľkostiach.");
-			return;
-		}
-		for (int i = 1; i < form.getSizes().size(); i++) {
-			PizzaSizeFormDto smaller = form.getSizes().get(i - 1);
-			PizzaSizeFormDto bigger = form.getSizes().get(i);
-			String path = "sizes[" + i + "]";
-			if (smaller.getDiameterCm() != null && bigger.getDiameterCm() != null
-					&& bigger.getDiameterCm() <= smaller.getDiameterCm()
-					&& !bindingResult.hasFieldErrors(path + ".diameterCm")) {
-				bindingResult.rejectValue(path + ".diameterCm", "order", "Priemer musí byť väčší ako pri menšej veľkosti.");
-			}
-			if (smaller.getPrice() != null && bigger.getPrice() != null
-					&& bigger.getPrice().compareTo(smaller.getPrice()) <= 0
-					&& !bindingResult.hasFieldErrors(path + ".price")) {
-				bindingResult.rejectValue(path + ".price", "order", "Cena musí byť vyššia ako pri menšej veľkosti.");
-			}
-		}
+	@PostMapping(BASE_URL + "/{id}/obnovit")
+	public String restore(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
+		pizzaManagementService.restore(id);
+		redirectAttributes.addFlashAttribute("flashSuccess", "Pizza je znova v ponuke.");
+		return LIST_REDIRECT;
 	}
 
 	private void prepareForm(Model model, String action, boolean editing) {
 		model.addAttribute("formAction", action);
 		model.addAttribute("editing", editing);
 		model.addAttribute("sizeTypes", PizzaSizeType.values());
-		model.addAttribute("ingredientOptions", pizzaService.ingredientOptions());
-		model.addAttribute("tagOptions", pizzaService.tagOptions());
+		model.addAttribute("ingredientOptions", pizzaManagementService.ingredientOptions());
+		model.addAttribute("tagOptions", pizzaManagementService.tagOptions());
 	}
 
 }

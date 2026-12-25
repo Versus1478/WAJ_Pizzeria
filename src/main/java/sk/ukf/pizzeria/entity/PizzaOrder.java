@@ -31,32 +31,32 @@ public class PizzaOrder {
 	@Column(name = "status", nullable = false)
 	private OrderStatus status;
 
-	@Column(name = "customer_first_name", nullable = false)
+	@Column(name = "customer_first_name", length = 128, nullable = false)
 	private String customerFirstName;
 
-	@Column(name = "customer_last_name", nullable = false)
+	@Column(name = "customer_last_name", length = 128, nullable = false)
 	private String customerLastName;
 
 	@Column(name = "customer_email", nullable = false)
 	private String customerEmail;
 
-	@Column(name = "customer_phone", nullable = false)
+	@Column(name = "customer_phone", length = 32, nullable = false)
 	private String customerPhone;
 
 	@Column(name = "delivery_street", nullable = false)
 	private String deliveryStreet;
 
-	@Column(name = "delivery_city", nullable = false)
+	@Column(name = "delivery_city", length = 128, nullable = false)
 	private String deliveryCity;
 
-	@Column(name = "delivery_postal_code", nullable = false)
+	@Column(name = "delivery_postal_code", length = 10, nullable = false)
 	private String deliveryPostalCode;
 
 	@Enumerated(EnumType.STRING)
 	@Column(name = "payment_method", nullable = false)
 	private PaymentMethod paymentMethod;
 
-	@Column(name = "note")
+	@Column(name = "note", length = 500)
 	private String note;
 
 	@Column(name = "subtotal", precision = 10, scale = 2, nullable = false)
@@ -68,10 +68,10 @@ public class PizzaOrder {
 	@Column(name = "total_price", precision = 10, scale = 2, nullable = false)
 	private BigDecimal totalPrice;
 
-	@Column(name = "discount_code", nullable = false)
+	@Column(name = "discount_code", length = 16, nullable = false, unique = true)
 	private String discountCode;
 
-	@Column(name = "used_discount_code")
+	@Column(name = "used_discount_code", length = 16, unique = true)
 	private String usedDiscountCode;
 
 	@OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -272,6 +272,10 @@ public class PizzaOrder {
 
 	public void setUpdatedAt(LocalDateTime updatedAt) {
 		this.updatedAt = updatedAt;
+	}
+
+	public int getItemCount() {
+		return items.stream().mapToInt(OrderItem::getQuantity).sum();
 	}
 
 	public void addItem(OrderItem item) {

@@ -40,12 +40,12 @@
 						</tr>
 					</thead>
 					<tbody>
-						<tr th:each="s : ${pizza.sizes}">
+						<tr th:each="s : ${pizza.sizes}" th:id="'velkost-' + ${s.id}">
 							<td th:text="${s.label}">Malá</td>
 							<td th:text="${s.diameterCm} + ' cm'">25 cm</td>
 							<td th:text="${#numbers.formatDecimal(s.price, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">5,90 €</td>
 							<td class="order-cell" th:if="${currentUser != null and currentUser.hasRole('CUSTOMER')}">
-								<form class="add-form" method="post" th:action="@{/kosik/pridat}" data-submit-once>
+								<form class="add-form" method="post" th:action="@{/kosik/pridat}">
 									<input type="hidden" name="pizzaSizeId" th:value="${s.id}">
 									<input class="qty-input" type="number" name="quantity" value="1" min="1" max="20" th:attr="aria-label='Množstvo, ' + ${s.label}">
 									<button class="btn btn-small" type="submit">Do košíka</button>

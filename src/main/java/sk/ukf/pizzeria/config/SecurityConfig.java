@@ -7,6 +7,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import sk.ukf.pizzeria.security.LoginSuccessHandler;
 
 @Configuration
 @EnableMethodSecurity
@@ -18,7 +19,7 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+	public SecurityFilterChain securityFilterChain(HttpSecurity http, LoginSuccessHandler loginSuccessHandler) throws Exception {
 		http
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers("/", "/ponuka", "/ponuka/**", "/css/**", "/js/**", "/images/**", "/error", "/error/**").permitAll()
@@ -32,7 +33,7 @@ public class SecurityConfig {
 						.loginProcessingUrl("/prihlasenie")
 						.usernameParameter("email")
 						.passwordParameter("password")
-						.defaultSuccessUrl("/", false)
+						.successHandler(loginSuccessHandler)
 						.failureUrl("/prihlasenie?chyba")
 						.permitAll())
 				.logout(logout -> logout

@@ -13,9 +13,9 @@
 			<h1>Prihlásenie</h1>
 			<p class="form-intro">Prihláste sa e-mailom a heslom, ktoré ste zadali pri registrácii.</p>
 
+			<div th:replace="~{fragments/layout :: messages}"></div>
 			<p class="alert alert-error" role="alert" th:if="${param.chyba}">Nesprávny e-mail alebo heslo.</p>
-			<p class="alert alert-success" role="status" th:if="${param.odhlaseny}">Boli ste odhlásený.</p>
-			<p class="alert alert-success" role="status" th:if="${param.registrovany}">Registrácia prebehla úspešne. Teraz sa môžete prihlásiť.</p>
+			<p class="alert alert-success" role="status" th:if="${param.odhlaseny}">Odhlásenie prebehlo úspešne.</p>
 
 			<form method="post" th:action="@{/prihlasenie}">
 				<div class="form-field">
@@ -26,7 +26,7 @@
 					<label for="password">Heslo</label>
 					<div class="password-wrap">
 						<input id="password" name="password" type="password" maxlength="72" autocomplete="current-password" required>
-						<button class="password-toggle" type="button" data-target="password" aria-label="Zobraziť heslo" aria-pressed="false"><svg class="icon-show" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><svg class="icon-hide" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 19c-6.4 0-10-7-10-7a17.6 17.6 0 0 1 4.1-4.9M9.9 5.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a17.7 17.7 0 0 1-2.2 3.2"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M2 2l20 20"/></svg></button>
+						<button th:replace="~{fragments/layout :: passwordToggle('password')}"></button>
 					</div>
 				</div>
 				<div class="form-actions">

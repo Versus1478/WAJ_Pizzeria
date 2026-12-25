@@ -18,7 +18,7 @@ public class RegistrationDto {
 	private String lastName;
 
 	@NotBlank(message = "Zadajte e-mail.")
-	@Email(message = "Zadajte e-mail v správnom tvare.")
+	@Email(regexp = "^\\s*$|^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", message = "Zadajte e-mail v správnom tvare.")
 	@Size(max = 255, message = "E-mail môže mať najviac 255 znakov.")
 	private String email;
 
@@ -26,13 +26,14 @@ public class RegistrationDto {
 	@Size(max = 72, message = "Heslo musí mať 8 až 72 znakov.")
 	@Pattern(regexp = "^\\s*$|^.{8,}$", message = "Heslo musí mať 8 až 72 znakov.")
 	@Pattern(regexp = "^\\s*$|^(?=.*[A-Za-z])(?=.*\\d).*$", message = "Heslo musí obsahovať aspoň jedno písmeno a jedno číslo.")
+	@Pattern(regexp = "^\\p{ASCII}*$", message = "Heslo zadajte bez diakritiky.")
 	private String password;
 
 	@NotBlank(message = "Zopakujte heslo.")
 	private String passwordConfirm;
 
 	@NotBlank(message = "Zadajte telefónne číslo.")
-	@Pattern(regexp = "^\\s*$|^\\+?[0-9 ]{9,20}$", message = "Zadajte telefónne číslo v tvare +421 900 000 000.")
+	@Pattern(regexp = "^\\s*$|^\\+?(\\d ?){9,15}$", message = "Zadajte telefónne číslo v tvare +421 900 000 000.")
 	private String phone;
 
 	@NotBlank(message = "Zadajte ulicu a číslo domu.")

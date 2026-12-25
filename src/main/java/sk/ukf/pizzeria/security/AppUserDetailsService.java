@@ -10,6 +10,7 @@ import sk.ukf.pizzeria.entity.User;
 import sk.ukf.pizzeria.repository.UserRepository;
 
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class AppUserDetailsService implements UserDetailsService {
@@ -23,7 +24,7 @@ public class AppUserDetailsService implements UserDetailsService {
 	@Override
 	@Transactional(readOnly = true)
 	public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-		String normalized = email == null ? "" : email.trim().toLowerCase();
+		String normalized = email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
 		User user = userRepository.findByEmail(normalized)
 				.orElseThrow(() -> new UsernameNotFoundException("Používateľ sa nenašiel"));
 

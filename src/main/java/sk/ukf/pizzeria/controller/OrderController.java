@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import sk.ukf.pizzeria.dto.CartDto;
 import sk.ukf.pizzeria.dto.CheckoutDto;
-import sk.ukf.pizzeria.dto.OrderSummaryDto;
 import sk.ukf.pizzeria.dto.ReorderResultDto;
 import sk.ukf.pizzeria.entity.PaymentMethod;
 import sk.ukf.pizzeria.exception.OrderException;
@@ -22,14 +21,12 @@ import sk.ukf.pizzeria.service.CartService;
 import sk.ukf.pizzeria.service.OrderService;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 @Controller
 public class OrderController {
 
 	private static final String CART_REDIRECT = "redirect:/kosik";
-	private static final int LAST_STEP = 4;
 
 	private final OrderService orderService;
 	private final CartService cartService;
@@ -50,7 +47,7 @@ public class OrderController {
 			return CART_REDIRECT;
 		}
 		model.addAttribute("form", orderService.prepareCheckout(user.getId()));
-		prepareCheckout(model, cart);
+		prepareCheckout(model, cart, user.getId());
 		return "order/checkout";
 	}
 
@@ -82,16 +79,13 @@ public class OrderController {
 				bindingResult.reject("order.save", "Objednávku sa nepodarilo uložiť. Skúste to prosím znova.");
 			}
 		}
-		prepareCheckout(model, cart);
+		prepareCheckout(model, cart, user.getId());
 		return "order/checkout";
 	}
 
 	@GetMapping("/objednavky")
 	public String myOrders(@AuthenticationPrincipal AppUserDetails user, Model model) {
-		List<OrderSummaryDto> orders = orderService.findMyOrders(user.getId()).stream()
-				.sorted(Comparator.comparing(o -> !isActive(o)))
-				.toList();
-		model.addAttribute("orders", orders);
+		model.addAttribute("orders", orderService.findMyOrders(user.getId()));
 		return "order/order-list";
 	}
 
@@ -146,10 +140,6 @@ public class OrderController {
 		return CART_REDIRECT;
 	}
 
-	private boolean isActive(OrderSummaryDto order) {
-		return order.getProgressStep() >= 0 && order.getProgressStep() < LAST_STEP;
-	}
-
 	private String cartProblem(CartDto cart) {
 		if (cart.getItems().isEmpty()) {
 			return "Váš košík je prázdny.";
@@ -160,8 +150,10 @@ public class OrderController {
 		return null;
 	}
 
-	private void prepareCheckout(Model model, CartDto cart) {
+	private void prepareCheckout(Model model, CartDto cart, Long userId) {
 		model.addAttribute("cart", cart);
+		model.addAttribute("unusedCode", orderService.findUnusedDiscountCode(userId));
+		model.addAttribute("priceWithDiscount", orderService.priceWithDiscount(cart.getTotal()));
 		model.addAttribute("paymentMethods", PaymentMethod.values());
 	}
 

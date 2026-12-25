@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import sk.ukf.pizzeria.dto.PasswordChangeDto;
 import sk.ukf.pizzeria.dto.ProfileDto;
 import sk.ukf.pizzeria.exception.InvalidCurrentPasswordException;
@@ -20,6 +21,7 @@ import sk.ukf.pizzeria.service.UserService;
 public class ProfileController {
 
 	private static final String VIEW = "profile/profile";
+	private static final String PROFILE_REDIRECT = "redirect:/profil";
 	private static final String CUSTOMER_ROLE = "CUSTOMER";
 
 	private final UserService userService;
@@ -44,7 +46,8 @@ public class ProfileController {
 	public String updateProfile(@AuthenticationPrincipal AppUserDetails user,
 								@Valid @ModelAttribute("profile") ProfileDto profile,
 								BindingResult bindingResult,
-								Model model) {
+								Model model,
+								RedirectAttributes redirectAttributes) {
 		boolean customer = user.hasRole(CUSTOMER_ROLE);
 		if (customer) {
 			requireFilled(bindingResult, profile.getStreet(), "street", "Zadajte ulicu a číslo domu.");
@@ -58,20 +61,16 @@ public class ProfileController {
 
 		userService.updateProfile(user.getId(), profile, customer);
 		user.setDisplayName(profile.getFirstName().trim() + " " + profile.getLastName().trim());
-		return "redirect:/profil?ulozene";
-	}
-
-	private void requireFilled(BindingResult bindingResult, String value, String field, String message) {
-		if ((value == null || value.isBlank()) && !bindingResult.hasFieldErrors(field)) {
-			bindingResult.rejectValue(field, "required", message);
-		}
+		redirectAttributes.addFlashAttribute("flashSuccess", "Údaje boli uložené.");
+		return PROFILE_REDIRECT;
 	}
 
 	@PostMapping("/heslo")
 	public String changePassword(@AuthenticationPrincipal AppUserDetails user,
 								 @Valid @ModelAttribute("passwordChange") PasswordChangeDto passwordChange,
 								 BindingResult bindingResult,
-								 Model model) {
+								 Model model,
+								 RedirectAttributes redirectAttributes) {
 		String current = passwordChange.getCurrentPassword();
 		String next = passwordChange.getNewPassword();
 		String confirm = passwordChange.getNewPasswordConfirm();
@@ -86,7 +85,8 @@ public class ProfileController {
 		if (!bindingResult.hasErrors()) {
 			try {
 				userService.changePassword(user.getId(), passwordChange);
-				return "redirect:/profil?heslo";
+				redirectAttributes.addFlashAttribute("flashSuccess", "Heslo bolo zmenené.");
+				return PROFILE_REDIRECT;
 			} catch (InvalidCurrentPasswordException e) {
 				bindingResult.rejectValue("currentPassword", "wrong", "Aktuálne heslo nie je správne.");
 			}
@@ -97,6 +97,12 @@ public class ProfileController {
 		passwordChange.setNewPasswordConfirm(null);
 		model.addAttribute("profile", userService.getProfile(user.getId()));
 		return VIEW;
+	}
+
+	private void requireFilled(BindingResult bindingResult, String value, String field, String message) {
+		if ((value == null || value.isBlank()) && !bindingResult.hasFieldErrors(field)) {
+			bindingResult.rejectValue(field, "required", message);
+		}
 	}
 
 }

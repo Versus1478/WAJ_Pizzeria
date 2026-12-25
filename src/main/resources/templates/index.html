@@ -13,14 +13,14 @@
 			<div class="hero-text">
 				<h1>Pizza z pece, ktorá chutí ako doma</h1>
 				<p>Čerstvé cesto, poctivé suroviny a rýchle doručenie po Nitre.</p>
-				<a class="btn" th:href="@{/ponuka}">Objednať pizzu</a>
+				<a class="btn btn-gold" th:if="${currentUser == null or currentUser.hasRole('CUSTOMER')}" th:href="@{/ponuka}">Objednať pizzu</a>
 				<ul class="hero-facts">
-					<li><svg th:replace="~{fragments/icons :: truck}"></svg>Rozvoz po celej Nitre</li>
-					<li><svg th:replace="~{fragments/icons :: card}"></svg>Platíte až pri prevzatí, v hotovosti alebo kartou</li>
-					<li><svg th:replace="~{fragments/icons :: clock}"></svg>Priebeh objednávky sledujete online</li>
+					<li><svg th:replace="~{fragments/icons :: truck}"></svg>Rozvoz po Nitre</li>
+					<li><svg th:replace="~{fragments/icons :: card}"></svg>Platba pri prevzatí</li>
+					<li><svg th:replace="~{fragments/icons :: clock}"></svg>Sledovanie online</li>
 				</ul>
 			</div>
-			<img class="hero-photo" th:src="@{/images/pizzas/quattro-formaggi.webp}" alt="Pizza Quattro Formaggi na drevenej doske" width="640" height="480">
+			<div class="hero-photo"><img class="is-cutout" th:src="@{/images/pizzas/vegetariana.webp}" alt="Pizza Vegetariana na drevenej doske" width="640" height="480"></div>
 		</div>
 	</section>
 
@@ -38,19 +38,29 @@
 		</div>
 	</section>
 
-	<section class="home-section" th:if="${currentUser == null or currentUser.hasRole('CUSTOMER')}">
-		<div class="container">
-			<div class="promo">
-				<div class="promo-text">
-					<p class="promo-value">−10 %</p>
-					<h2>Každá ďalšia pizza lacnejšia</h2>
-					<p>Po doručení dostanete jednorazový kód na ďalší nákup.</p>
-					<div class="promo-actions">
-						<a class="btn" th:if="${currentUser == null}" th:href="@{/registracia}">Vytvoriť účet</a>
-						<a class="btn" th:unless="${currentUser == null}" th:href="@{/ponuka}">Objednať pizzu</a>
-					</div>
-				</div>
-				<span class="pizza-round promo-photo"><img th:src="@{/images/pizzas/mexicana.webp}" alt="" width="640" height="480"></span>
+	<section class="home-section">
+		<div class="container home-duo">
+			<div class="top" th:unless="${#lists.isEmpty(mostOrdered)}">
+				<h2>Najčastejšie objednávané</h2>
+				<ol class="top-list">
+					<li th:each="p, st : ${mostOrdered}">
+						<a th:href="@{/ponuka/{slug}(slug=${p.slug})}">
+							<span class="top-rank" th:text="${st.count}">1</span>
+							<strong th:text="${p.name}">Margherita</strong>
+							<span class="top-line"></span>
+							<span class="top-price" th:if="${p.minPrice != null}" th:text="'od ' + ${#numbers.formatDecimal(p.minPrice, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">od 5,90 €</span>
+						</a>
+					</li>
+				</ol>
+			</div>
+
+			<div class="promo" th:if="${currentUser == null or currentUser.hasRole('CUSTOMER')}">
+				<div class="promo-photo"><img class="is-cutout" th:src="@{/images/pizzas/mexicana.webp}" alt="" width="640" height="480"></div>
+				<p class="promo-value">−10 %</p>
+				<h2>Každá ďalšia pizza lacnejšia</h2>
+				<p>Po doručení dostanete jednorazový kód na ďalší nákup.</p>
+				<a class="btn btn-gold" th:if="${currentUser == null}" th:href="@{/registracia}">Vytvoriť účet</a>
+				<a class="btn btn-gold" th:unless="${currentUser == null}" th:href="@{/ponuka}">Objednať pizzu</a>
 			</div>
 		</div>
 	</section>

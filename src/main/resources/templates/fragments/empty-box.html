@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="sk" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<section class="container page empty" th:fragment="empty(title, text)">
+	<div th:replace="~{fragments/layout :: messages}"></div>
+	<picture>
+		<source media="(prefers-reduced-motion: reduce)" th:srcset="@{/images/box-opened.webp}">
+		<img th:src="@{/images/box-opening.webp}" alt="" width="760" height="882">
+	</picture>
+	<h1 th:text="${title}">Tu ešte chýba pizza</h1>
+	<p th:text="${text}">Košík je zatiaľ prázdny.</p>
+	<a class="btn" th:href="@{/ponuka}">Vybrať pizzu</a>
+</section>
+
+</body>
+</html>

@@ -21,14 +21,14 @@ public class OrderItem {
 	@JoinColumn(name = "pizza_size_id")
 	private PizzaSize pizzaSize;
 
-	@Column(name = "pizza_name", nullable = false)
+	@Column(name = "pizza_name", length = 128, nullable = false)
 	private String pizzaName;
 
 	@Enumerated(EnumType.STRING)
 	@Column(name = "size", nullable = false)
 	private PizzaSizeType size;
 
-	@Column(name = "diameter_cm", nullable = false)
+	@Column(name = "diameter_cm", columnDefinition = "SMALLINT", nullable = false)
 	private Integer diameterCm;
 
 	@Column(name = "unit_price", precision = 10, scale = 2, nullable = false)

@@ -18,4 +18,9 @@ public enum OrderStatus {
 	public String getLabel() {
 		return label;
 	}
+
+	public boolean isFinished() {
+		return this == DELIVERED || this == CANCELLED;
+	}
+
 }

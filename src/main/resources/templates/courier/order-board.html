@@ -14,8 +14,7 @@
 			<p class="board-meta" id="board-status"><span class="live-dot" aria-hidden="true"></span><span id="board-status-text">Prehľad sa obnovuje automaticky. Naposledy <time th:text="${#temporals.format(#temporals.createNow(), 'HH:mm:ss')}">12:00:00</time></span></p>
 		</div>
 
-		<p class="alert alert-success" role="status" th:if="${flashSuccess}" th:text="${flashSuccess}">Hotovo.</p>
-		<p class="alert alert-error" role="alert" th:if="${flashError}" th:text="${flashError}">Chyba.</p>
+		<div th:replace="~{fragments/layout :: messages}"></div>
 
 		<div class="board-notice" id="board-notice" role="status" hidden>
 			<span id="board-notice-text"></span>

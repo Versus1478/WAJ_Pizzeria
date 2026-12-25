@@ -15,6 +15,7 @@ import sk.ukf.pizzeria.exception.OrderException;
 import sk.ukf.pizzeria.exception.ResourceNotFoundException;
 import sk.ukf.pizzeria.repository.PizzaOrderRepository;
 import sk.ukf.pizzeria.repository.UserRepository;
+import sk.ukf.pizzeria.util.TextUtil;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -61,10 +62,10 @@ public class CookOrderService {
 		User cook = loadUser(cookId);
 		PizzaOrder order = loadForUpdate(orderId);
 		if (order.getStatus() == OrderStatus.CANCELLED) {
-			throw new OrderException(null, "Zákazník medzitým objednávku zrušil.");
+			throw new OrderException("Zákazník medzitým objednávku zrušil.");
 		}
 		if (order.getStatus() != OrderStatus.NEW) {
-			throw new OrderException(null, "Objednávku už prevzal iný kuchár.");
+			throw new OrderException("Objednávku už prevzal iný kuchár.");
 		}
 		order.setCook(cook);
 		order.changeStatus(OrderStatus.IN_PREPARATION, cook);
@@ -75,7 +76,7 @@ public class CookOrderService {
 		User cook = loadUser(cookId);
 		PizzaOrder order = loadForUpdate(orderId);
 		if (order.getStatus() != OrderStatus.IN_PREPARATION) {
-			throw new OrderException(null, "Objednávka nie je v príprave.");
+			throw new OrderException("Objednávka nie je v príprave.");
 		}
 		if (order.getCook() == null || !order.getCook().getId().equals(cookId)) {
 			throw new AccessDeniedException("Objednávku pripravuje iný kuchár.");
@@ -88,8 +89,7 @@ public class CookOrderService {
 		dto.setId(order.getId());
 		dto.setCreatedAt(order.getCreatedAt());
 		dto.setNote(order.getNote());
-		int itemCount = order.getItems().stream().mapToInt(OrderItem::getQuantity).sum();
-		dto.setItemsLabel(itemCount + " " + (itemCount == 1 ? "kus" : itemCount < 5 ? "kusy" : "kusov"));
+		dto.setItemsLabel(TextUtil.pieces(order.getItemCount()));
 		dto.setItems(order.getItems().stream().map(this::toItem).toList());
 		dto.setCustomerLabel(order.getCustomerFirstName() + " " + order.getCustomerLastName().charAt(0) + ".");
 		dto.setStep(switch (order.getStatus()) {
@@ -104,7 +104,7 @@ public class CookOrderService {
 			dto.setCookLabel(mine ? "vy" : cook.getFirstName() + " " + cook.getLastName());
 		}
 		long minutes = Math.max(0, Duration.between(order.getCreatedAt(), LocalDateTime.now()).toMinutes());
-		dto.setWaitLabel(formatWait(minutes));
+		dto.setWaitLabel(TextUtil.waiting(minutes));
 		if (order.getStatus() == OrderStatus.READY) {
 			dto.setUrgency("wait-done");
 		} else {
@@ -130,19 +130,6 @@ public class CookOrderService {
 		dto.setDiameterCm(item.getDiameterCm());
 		dto.setQuantity(item.getQuantity());
 		return dto;
-	}
-
-	private String formatWait(long minutes) {
-		if (minutes < 1) {
-			return "teraz";
-		}
-		if (minutes < 60) {
-			return minutes + " min";
-		}
-		if (minutes < 24 * 60) {
-			return minutes / 60 + " h";
-		}
-		return minutes / (24 * 60) + " d";
 	}
 
 	private PizzaOrder loadForUpdate(Long orderId) {

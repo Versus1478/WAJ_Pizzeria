@@ -20,6 +20,7 @@ import sk.ukf.pizzeria.repository.IngredientRepository;
 import sk.ukf.pizzeria.repository.PizzaRepository;
 import sk.ukf.pizzeria.repository.TagRepository;
 import sk.ukf.pizzeria.util.SlugUtil;
+import sk.ukf.pizzeria.util.TextUtil;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -88,7 +89,8 @@ public class PizzaManagementService {
 	}
 
 	@Transactional
-	public Long create(PizzaFormDto form) {
+	public void create(PizzaFormDto form) {
+		checkSizes(form.getSizes());
 		String name = form.getName().trim();
 		if (pizzaRepository.existsByNameIgnoreCase(name)) {
 			throw new DuplicatePizzaNameException(name);
@@ -100,7 +102,7 @@ public class PizzaManagementService {
 		apply(pizza, form);
 
 		try {
-			return pizzaRepository.saveAndFlush(pizza).getId();
+			pizzaRepository.saveAndFlush(pizza);
 		} catch (DataIntegrityViolationException e) {
 			throw new DuplicatePizzaNameException(name);
 		}
@@ -108,6 +110,7 @@ public class PizzaManagementService {
 
 	@Transactional
 	public void update(Long id, PizzaFormDto form) {
+		checkSizes(form.getSizes());
 		Pizza pizza = loadPizza(id);
 		String name = form.getName().trim();
 		if (pizzaRepository.existsByNameIgnoreCaseAndIdNot(name, id)) {
@@ -132,6 +135,22 @@ public class PizzaManagementService {
 	@Transactional
 	public void restore(Long id) {
 		loadPizza(id).restore();
+	}
+
+	private void checkSizes(List<PizzaSizeFormDto> sizes) {
+		if (sizes == null || sizes.size() != SIZE_ORDER.length) {
+			throw new InvalidPizzaException(null, "Neplatné údaje o veľkostiach.");
+		}
+		for (int i = 1; i < sizes.size(); i++) {
+			PizzaSizeFormDto smaller = sizes.get(i - 1);
+			PizzaSizeFormDto bigger = sizes.get(i);
+			if (bigger.getDiameterCm() <= smaller.getDiameterCm()) {
+				throw new InvalidPizzaException("sizes[" + i + "].diameterCm", "Priemer musí byť väčší ako pri menšej veľkosti.");
+			}
+			if (bigger.getPrice().compareTo(smaller.getPrice()) <= 0) {
+				throw new InvalidPizzaException("sizes[" + i + "].price", "Cena musí byť vyššia ako pri menšej veľkosti.");
+			}
+		}
 	}
 
 	private void apply(Pizza pizza, PizzaFormDto form) {
@@ -207,12 +226,13 @@ public class PizzaManagementService {
 		dto.setId(pizza.getId());
 		dto.setName(pizza.getName());
 		dto.setSlug(pizza.getSlug());
+		dto.setImageUrl(pizza.getImageUrl());
 		dto.setActive(pizza.isActive());
 		BigDecimal min = pizza.getSizes().stream().map(PizzaSize::getPrice).min(Comparator.naturalOrder()).orElse(null);
 		BigDecimal max = pizza.getSizes().stream().map(PizzaSize::getPrice).max(Comparator.naturalOrder()).orElse(null);
 		dto.setMinPrice(min);
 		dto.setMaxPrice(max);
-		dto.setIngredientCount(pizza.getIngredients().size());
+		dto.setIngredientsLabel(TextUtil.count(pizza.getIngredients().size(), "ingrediencia", "ingrediencie", "ingrediencií"));
 		return dto;
 	}
 

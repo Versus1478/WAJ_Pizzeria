@@ -16,16 +16,16 @@ public class Pizza {
 	@Column(name = "id")
 	private Long id;
 
-	@Column(name = "name")
+	@Column(name = "name", length = 128, nullable = false, unique = true)
 	private String name;
 
-	@Column(name = "slug")
+	@Column(name = "slug", length = 192, nullable = false, unique = true)
 	private String slug;
 
-	@Column(name = "description", columnDefinition = "TEXT")
+	@Column(name = "description", columnDefinition = "TEXT", nullable = false)
 	private String description;
 
-	@Column(name = "image_url")
+	@Column(name = "image_url", length = 512)
 	private String imageUrl;
 
 	@OneToMany(mappedBy = "pizza", cascade = CascadeType.ALL, orphanRemoval = true)

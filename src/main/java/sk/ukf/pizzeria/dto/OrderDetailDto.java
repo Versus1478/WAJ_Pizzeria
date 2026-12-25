@@ -9,8 +9,6 @@ public class OrderDetailDto {
 
 	private Long id;
 	private LocalDateTime createdAt;
-	private String statusLabel;
-	private String statusClass;
 	private boolean canCancel;
 	private String customerName;
 	private String customerEmail;
@@ -27,6 +25,7 @@ public class OrderDetailDto {
 	private String usedDiscountCode;
 	private String discountCodeToShow;
 	private boolean cancelled;
+	private boolean finished;
 	private List<OrderHistoryDto> history = new ArrayList<>();
 
 	private int progressStep;
@@ -49,22 +48,6 @@ public class OrderDetailDto {
 
 	public void setCreatedAt(LocalDateTime createdAt) {
 		this.createdAt = createdAt;
-	}
-
-	public String getStatusLabel() {
-		return statusLabel;
-	}
-
-	public void setStatusLabel(String statusLabel) {
-		this.statusLabel = statusLabel;
-	}
-
-	public String getStatusClass() {
-		return statusClass;
-	}
-
-	public void setStatusClass(String statusClass) {
-		this.statusClass = statusClass;
 	}
 
 	public boolean isCanCancel() {
@@ -193,6 +176,14 @@ public class OrderDetailDto {
 
 	public void setCancelled(boolean cancelled) {
 		this.cancelled = cancelled;
+	}
+
+	public boolean isFinished() {
+		return finished;
+	}
+
+	public void setFinished(boolean finished) {
+		this.finished = finished;
 	}
 
 	public List<OrderHistoryDto> getHistory() {

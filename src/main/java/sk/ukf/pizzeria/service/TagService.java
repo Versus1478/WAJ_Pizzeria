@@ -13,6 +13,7 @@ import sk.ukf.pizzeria.exception.ResourceNotFoundException;
 import sk.ukf.pizzeria.repository.PizzaRepository;
 import sk.ukf.pizzeria.repository.TagRepository;
 import sk.ukf.pizzeria.util.SlugUtil;
+import sk.ukf.pizzeria.util.TextUtil;
 
 import java.util.HashMap;
 import java.util.List;
@@ -111,6 +112,7 @@ public class TagService {
 		dto.setName(tag.getName());
 		dto.setSlug(tag.getSlug());
 		dto.setPizzaCount(pizzaCount);
+		dto.setUsageLabel(TextUtil.usage(pizzaCount));
 		return dto;
 	}
 

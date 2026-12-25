@@ -1,7 +1,10 @@
 package sk.ukf.pizzeria.repository;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import sk.ukf.pizzeria.entity.OrderStatus;
 import sk.ukf.pizzeria.entity.Pizza;
 
 import java.util.List;
@@ -26,6 +29,16 @@ public interface PizzaRepository extends JpaRepository<Pizza, Long> {
 	List<Pizza> findByDeletedAtIsNullAndTags_SlugOrderByNameAsc(String slug);
 
 	List<Pizza> findByDeletedAtIsNullAndNameContainingIgnoreCaseAndTags_SlugOrderByNameAsc(String name, String slug);
+
+	@Query("""
+			select p from OrderItem i
+			join i.pizzaSize s
+			join s.pizza p
+			where p.deletedAt is null and i.order.status <> :excluded
+			group by p
+			order by sum(i.quantity) desc, p.name
+			""")
+	List<Pizza> findMostOrdered(@Param("excluded") OrderStatus excluded, Limit limit);
 
 	long countByIngredients_Id(Long ingredientId);
 

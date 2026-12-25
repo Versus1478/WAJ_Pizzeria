@@ -8,64 +8,83 @@
 <header th:replace="~{fragments/layout :: header}"></header>
 
 <main id="obsah">
-	<div class="container page">
-		<div class="page-head">
-			<h1>Košík</h1>
-			<a th:href="@{/ponuka}">Pokračovať v nákupe</a>
+	<th:block th:if="${#lists.isEmpty(cart.items)}">
+		<section th:replace="~{fragments/empty-box :: empty('Tu ešte chýba pizza', 'Košík je zatiaľ prázdny. Vyberte si a my ju dáme do pece.')}"></section>
+	</th:block>
+
+	<div class="container page cart" th:unless="${#lists.isEmpty(cart.items)}">
+		<h1>Košík</h1>
+
+		<div class="boxes">
+			<ul class="box-track" id="box-track" tabindex="0" aria-label="Krabice s pizzami">
+				<li class="box" th:each="i : ${cart.items}" th:id="'krabica-' + ${i.id}" th:classappend="|${i.available ? '' : 'is-off'} ${i.available and i.imageUrl != null ? '' : 'is-closed'}|">
+					<img th:src="@{/images/box-{n}.webp(n=${i.quantity gt 3 ? 3 : i.quantity})}" alt="">
+					<div class="box-top">
+						<img class="box-pizza" th:if="${i.imageUrl != null}" th:src="@{${i.imageUrl}}" alt="">
+						<span class="box-lid"></span>
+						<strong class="box-name" th:text="${i.pizzaName}">Margherita</strong>
+					</div>
+				</li>
+				<li class="box">
+					<img th:src="@{/images/box-empty.webp}" alt="">
+					<a class="box-top" th:href="@{/ponuka}">
+						<span class="box-plus"><svg th:replace="~{fragments/icons :: plus}"></svg></span>
+						<span class="box-lid"></span>
+						<strong class="box-name">Pridať pizzu</strong>
+					</a>
+				</li>
+			</ul>
+			<button class="box-arrow" type="button" data-step="-1" aria-label="Predchádzajúca krabica"><svg th:replace="~{fragments/icons :: left}"></svg></button>
+			<button class="box-arrow" type="button" data-step="1" aria-label="Ďalšia krabica"><svg th:replace="~{fragments/icons :: right}"></svg></button>
 		</div>
 
-		<p class="alert alert-success" role="status" th:if="${flashSuccess}" th:text="${flashSuccess}">Hotovo.</p>
-		<p class="alert alert-error" role="alert" th:if="${flashError}" th:text="${flashError}">Chyba.</p>
-		<p class="alert alert-error" role="alert" th:if="${cart.hasUnavailable}">Niektoré pizze už nie sú v ponuke. Odstráňte ich z košíka.</p>
-
-		<div class="empty-state" th:if="${#lists.isEmpty(cart.items)}">
-			<svg th:replace="~{fragments/icons :: bag}"></svg>
-			<h2>Košík je prázdny</h2>
-			<p>Vyberte si pizzu z ponuky a pridajte ju sem.</p>
-			<a class="btn" th:href="@{/ponuka}">Pozrieť ponuku</a>
-		</div>
-
-		<div class="checkout cart-layout" th:unless="${#lists.isEmpty(cart.items)}">
-			<ul class="order-list">
-				<li class="order-item cart-row" th:each="i : ${cart.items}" th:classappend="${!i.available} ? 'is-cancelled'">
-					<img class="cart-thumb" th:if="${i.imageUrl != null}" th:src="@{${i.imageUrl}}" alt="" width="56" height="56">
-					<span class="cart-thumb thumb-fallback" th:unless="${i.imageUrl != null}" th:text="${#strings.substring(i.pizzaName, 0, 1)}" aria-hidden="true">M</span>
-					<div class="order-item-main">
-						<p class="order-item-title">
+		<div class="cart-main">
+			<div th:replace="~{fragments/layout :: messages}"></div>
+			<p class="alert alert-error" role="alert" th:if="${cart.hasUnavailable}">Niektoré pizze už nie sú v ponuke. Odstráňte ich z košíka.</p>
+			<ul class="cart-list">
+				<li class="cart-item" th:each="i : ${cart.items}" th:classappend="${!i.available} ? 'is-off'">
+					<a class="cart-photo" tabindex="-1" aria-hidden="true" th:href="'#krabica-' + ${i.id}">
+						<img th:if="${i.imageUrl != null}" th:classappend="${#strings.startsWith(i.imageUrl, '/images/pizzas/')} ? 'is-cutout'" th:src="@{${i.imageUrl}}" alt="" width="640" height="480">
+						<span class="photo-placeholder" th:unless="${i.imageUrl != null}" th:text="${#strings.substring(i.pizzaName, 0, 1)}">M</span>
+					</a>
+					<div class="cart-name">
+						<h2>
 							<a th:if="${i.available}" th:href="@{/ponuka/{slug}(slug=${i.pizzaSlug})}" th:text="${i.pizzaName}">Margherita</a>
 							<span th:unless="${i.available}" th:text="${i.pizzaName}">Margherita</span>
-							<span class="badge badge-off" th:unless="${i.available}">Nedostupná</span>
-						</p>
-						<p class="order-item-sub">
-							<span th:text="${i.sizeLabel} + ', ' + ${i.diameterCm} + ' cm'">Malá, 25 cm</span>
-							<span th:text="${#numbers.formatDecimal(i.unitPrice, 1, 'WHITESPACE', 2, 'COMMA')} + ' € / ks'">5,90 € / ks</span>
-						</p>
+						</h2>
+						<p th:if="${i.available}" th:text="${i.sizeLabel} + ', ' + ${i.diameterCm} + ' cm'">Malá, 25 cm</p>
+						<span class="badge badge-off" th:unless="${i.available}">Nedostupná</span>
 					</div>
-					<form class="qty-form cart-qty" method="post" th:if="${i.available}" th:action="@{/kosik/polozky/{id}/mnozstvo(id=${i.id})}">
-						<input class="qty-input" type="number" name="quantity" min="1" max="20" th:value="${i.quantity}" th:attr="aria-label='Množstvo, ' + ${i.pizzaName}">
-						<button class="btn btn-small btn-outline" type="submit">Zmeniť</button>
-					</form>
-					<span class="cart-qty" th:unless="${i.available}" th:text="${i.quantity} + ' ks'">2 ks</span>
-					<strong class="order-item-price" th:text="${#numbers.formatDecimal(i.lineTotal, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">11,80 €</strong>
+					<strong class="cart-price" th:text="${#numbers.formatDecimal(i.lineTotal, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">11,80 €</strong>
+					<div class="stepper" role="group" aria-label="Množstvo" th:if="${i.available}">
+						<form method="post" th:action="@{/kosik/polozky/{id}/mnozstvo(id=${i.id})}" th:data-box="${iStat.index}">
+							<input type="hidden" name="quantity" th:value="${i.quantity - 1}">
+							<button type="submit" th:id="'minus-' + ${i.id}" th:disabled="${i.quantity == 1}" th:attr="aria-label='Ubrať, ' + ${i.pizzaName}"><svg th:replace="~{fragments/icons :: minus}"></svg></button>
+						</form>
+						<strong th:text="${i.quantity}">2</strong>
+						<form method="post" th:action="@{/kosik/polozky/{id}/mnozstvo(id=${i.id})}" th:data-box="${iStat.index}">
+							<input type="hidden" name="quantity" th:value="${i.quantity + 1}">
+							<button type="submit" th:id="'plus-' + ${i.id}" th:disabled="${i.quantity == 20}" th:attr="aria-label='Pridať, ' + ${i.pizzaName}"><svg th:replace="~{fragments/icons :: plus}"></svg></button>
+						</form>
+					</div>
+					<span class="stepper" th:unless="${i.available}" th:text="${i.quantity} + ' ks'">2 ks</span>
 					<form class="cart-remove" method="post" th:action="@{/kosik/polozky/{id}/odstranit(id=${i.id})}">
-						<button class="icon-btn" type="submit" title="Odstrániť" th:attr="aria-label='Odstrániť ' + ${i.pizzaName}"><svg th:replace="~{fragments/icons :: trash}"></svg></button>
+						<button type="submit" title="Odstrániť" th:attr="aria-label='Odstrániť ' + ${i.pizzaName}"><svg th:replace="~{fragments/icons :: trash}"></svg></button>
 					</form>
 				</li>
 			</ul>
+			<a class="cart-more" th:href="@{/ponuka}"><svg th:replace="~{fragments/icons :: plus}"></svg>Pridať ďalšiu pizzu</a>
+		</div>
 
-			<aside class="checkout-side" aria-label="Súhrn košíka">
-				<div class="ticket">
-					<h2>Súhrn</h2>
-					<p class="cart-pieces" th:text="'Počet kusov: ' + ${cart.totalQuantity}">Počet kusov: 3</p>
-					<p class="receipt-total"><span>Spolu</span><strong th:text="${#numbers.formatDecimal(cart.total, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">23,60 €</strong></p>
-					<a class="btn cart-go" th:unless="${cart.hasUnavailable}" th:href="@{/objednavka}">Objednať</a>
-				</div>
-			</aside>
+		<div class="cart-sum" aria-live="polite">
+			<p>Spolu <strong th:text="${#numbers.formatDecimal(cart.total, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">23,60 €</strong></p>
+			<a class="btn" th:unless="${cart.hasUnavailable}" th:href="@{/objednavka}">Objednať</a>
 		</div>
 	</div>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
 
+<script th:src="@{/js/cart.js}" defer></script>
 </body>
 </html>

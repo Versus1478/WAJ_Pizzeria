@@ -12,7 +12,7 @@ public class Ingredient {
 	@Column(name = "id")
 	private Long id;
 
-	@Column(name = "name")
+	@Column(name = "name", length = 100, nullable = false, unique = true)
 	private String name;
 
 	@Column(name = "vegetarian", nullable = false)

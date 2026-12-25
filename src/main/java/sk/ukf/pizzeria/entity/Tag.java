@@ -12,10 +12,10 @@ public class Tag {
 	@Column(name = "id")
 	private Long id;
 
-	@Column(name = "name")
+	@Column(name = "name", length = 64, nullable = false, unique = true)
 	private String name;
 
-	@Column(name = "slug")
+	@Column(name = "slug", length = 80, nullable = false, unique = true)
 	private String slug;
 
 	@Column(name = "created_at", insertable = false, updatable = false)

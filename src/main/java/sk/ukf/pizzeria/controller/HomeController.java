@@ -9,6 +9,7 @@ import sk.ukf.pizzeria.service.PizzaService;
 public class HomeController {
 
 	private static final int RECOMMENDED_COUNT = 3;
+	private static final int MOST_ORDERED_COUNT = 3;
 
 	private final PizzaService pizzaService;
 
@@ -20,6 +21,7 @@ public class HomeController {
 	public String home(Model model) {
 		model.addAttribute("recommended", pizzaService.findRecommended(RECOMMENDED_COUNT));
 		model.addAttribute("recommendedTag", PizzaService.RECOMMENDED_TAG);
+		model.addAttribute("mostOrdered", pizzaService.findMostOrdered(MOST_ORDERED_COUNT));
 		return "index";
 	}
 

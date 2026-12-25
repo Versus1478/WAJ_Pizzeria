@@ -15,4 +15,5 @@ public interface CartItemRepository extends JpaRepository<CartItem, Long> {
 
 	@Query("select coalesce(sum(ci.quantity), 0) from CartItem ci where ci.cart.user.id = :userId")
 	long sumQuantityByUserId(@Param("userId") Long userId);
+
 }

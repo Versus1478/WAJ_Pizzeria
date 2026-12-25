@@ -17,6 +17,7 @@ import sk.ukf.pizzeria.exception.OrderException;
 import sk.ukf.pizzeria.exception.ResourceNotFoundException;
 import sk.ukf.pizzeria.repository.PizzaOrderRepository;
 import sk.ukf.pizzeria.repository.UserRepository;
+import sk.ukf.pizzeria.util.TextUtil;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -61,10 +62,10 @@ public class CourierOrderService {
 		User courier = loadUser(courierId);
 		PizzaOrder order = loadForUpdate(orderId);
 		if (order.getStatus() == OrderStatus.DELIVERING) {
-			throw new OrderException(null, "Objednávku už vezie iný kuriér.");
+			throw new OrderException("Objednávku už vezie iný kuriér.");
 		}
 		if (order.getStatus() != OrderStatus.READY) {
-			throw new OrderException(null, "Objednávka nie je pripravená na rozvoz.");
+			throw new OrderException("Objednávka nie je pripravená na rozvoz.");
 		}
 		order.setCourier(courier);
 		order.changeStatus(OrderStatus.DELIVERING, courier);
@@ -75,7 +76,7 @@ public class CourierOrderService {
 		User courier = loadUser(courierId);
 		PizzaOrder order = loadForUpdate(orderId);
 		if (order.getStatus() != OrderStatus.DELIVERING) {
-			throw new OrderException(null, "Objednávka nie je na rozvoze.");
+			throw new OrderException("Objednávka nie je na rozvoze.");
 		}
 		if (order.getCourier() == null || !order.getCourier().getId().equals(courierId)) {
 			throw new AccessDeniedException("Objednávku vezie iný kuriér.");
@@ -96,8 +97,7 @@ public class CourierOrderService {
 		dto.setCash(order.getPaymentMethod() == PaymentMethod.CASH);
 		dto.setTotalPrice(order.getTotalPrice());
 		dto.setNote(order.getNote());
-		int itemCount = order.getItems().stream().mapToInt(OrderItem::getQuantity).sum();
-		dto.setItemsLabel(itemCount + " " + (itemCount == 1 ? "kus" : itemCount < 5 ? "kusy" : "kusov"));
+		dto.setItemsLabel(TextUtil.pieces(order.getItemCount()));
 		dto.setItems(order.getItems().stream().map(this::toItem).toList());
 
 		User courier = order.getCourier();
@@ -107,7 +107,7 @@ public class CourierOrderService {
 		}
 
 		long minutes = minutesSince(order, order.getStatus());
-		dto.setWaitLabel(formatMinutes(minutes));
+		dto.setWaitLabel(TextUtil.waiting(minutes));
 		if (order.getStatus() == OrderStatus.READY) {
 			dto.setStatusLabel("Čaká na vyzdvihnutie");
 			dto.setUrgency(minutes >= 20 ? "wait-late" : minutes >= 10 ? "wait-warn" : "wait-ok");
@@ -129,24 +129,9 @@ public class CourierOrderService {
 		return Math.max(0, Duration.between(since, LocalDateTime.now()).toMinutes());
 	}
 
-	private String formatMinutes(long minutes) {
-		if (minutes < 1) {
-			return "teraz";
-		}
-		if (minutes < 60) {
-			return minutes + " min";
-		}
-		if (minutes < 24 * 60) {
-			return minutes / 60 + " h";
-		}
-		return minutes / (24 * 60) + " d";
-	}
-
 	private OrderItemDto toItem(OrderItem item) {
 		OrderItemDto dto = new OrderItemDto();
 		dto.setPizzaName(item.getPizzaName());
-		dto.setSizeLabel(item.getSize().getLabel());
-		dto.setDiameterCm(item.getDiameterCm());
 		dto.setQuantity(item.getQuantity());
 		return dto;
 	}

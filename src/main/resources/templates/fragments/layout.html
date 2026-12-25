@@ -23,7 +23,7 @@
 				<span class="brand-place">v Nitre</span>
 			</span>
 		</a>
-		<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="hlavne-menu" aria-label="Otvoriť menu">
+		<button class="nav-toggle" type="button" th:classappend="${currentUser != null} ? 'has-account'" aria-expanded="false" aria-controls="hlavne-menu" aria-label="Otvoriť menu">
 			<svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
 			<svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
 		</button>
@@ -36,23 +36,52 @@
 			<a th:if="${currentUser != null and currentUser.hasRole('CUSTOMER')}" th:href="@{/objednavky}" th:classappend="${#strings.startsWith(path, '/objednavky')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/objednavky')} ? 'page'">Moje objednávky</a>
 		</nav>
 		<div class="header-account" th:with="path=${currentPath ?: ''}">
-			<a class="cart-link" th:if="${currentUser != null and currentUser.hasRole('CUSTOMER')}" th:href="@{/kosik}" th:classappend="${#strings.startsWith(path, '/kosik')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/kosik')} ? 'page', aria-label=${cartCount != null and cartCount > 0} ? 'Košík, ' + ${cartCount} + ' ks' : 'Košík'">
-				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a1 1 0 0 0 1 .8h9.3a1 1 0 0 0 1-.8L20.5 7H6"/></svg>
-				<span>Košík</span>
-				<span class="cart-count" aria-hidden="true" th:if="${cartCount != null and cartCount > 0}" th:text="${cartCount}">2</span>
-			</a>
-			<a class="nav-user" th:if="${currentUser != null}" th:href="@{/profil}" th:title="${currentUser.displayName}" th:classappend="${#strings.startsWith(path, '/profil')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/profil')} ? 'page'">
-				<span class="avatar avatar-sm" aria-hidden="true" th:text="${currentUser.initials}">JN</span>
-				<span class="nav-user-name" th:text="${currentUser.displayName}">Meno Priezvisko</span>
-			</a>
-			<form class="nav-logout" th:if="${currentUser != null}" th:action="@{/odhlasenie}" method="post">
-				<button type="submit">Odhlásiť sa</button>
-			</form>
+			<div class="cart-box" th:if="${currentUser != null and currentUser.hasRole('CUSTOMER')}">
+				<a class="cart-link" th:href="@{/kosik}" th:classappend="${addedItem != null} ? 'is-new'" th:attr="aria-current=${#strings.startsWith(path, '/kosik')} ? 'page', aria-label=${cartCount != null and cartCount > 0} ? 'Košík, ' + ${cartCount} + ' ks' : 'Košík'">
+					<svg th:replace="~{fragments/icons :: cart}"></svg>
+					<span class="cart-count" aria-hidden="true" th:if="${cartCount != null and cartCount > 0}" th:text="${cartCount}">2</span>
+				</a>
+				<div class="cart-toast" role="status" th:if="${addedItem != null or removedItem != null}" th:with="item=${addedItem ?: removedItem}">
+					<span class="thumb" aria-hidden="true">
+						<img th:if="${item.imageUrl != null}" th:src="@{${item.imageUrl}}" alt="">
+						<span th:unless="${item.imageUrl != null}" th:text="${#strings.substring(item.pizzaName, 0, 1)}">M</span>
+					</span>
+					<p>
+						<span class="cart-toast-title" th:if="${addedItem != null}"><svg th:replace="~{fragments/icons :: done}"></svg>Pridané do košíka</span>
+						<span th:if="${removedItem != null}">Odstránené z košíka</span>
+						<strong th:text="${item.pizzaName}">Margherita</strong>
+						<span th:text="${item.diameterCm} + ' cm, ' + ${addedItem != null ? 'spolu ' : ''} + ${item.quantity} + ' ks'">32 cm, spolu 1 ks</span>
+					</p>
+					<a class="btn btn-gold" th:if="${addedItem != null}" th:href="@{/kosik} + '#krabica-' + ${item.id}">Prejsť do košíka</a>
+				</div>
+			</div>
+			<div class="account-menu" th:if="${currentUser != null}">
+				<a class="nav-user" th:href="@{/profil}" th:classappend="${#strings.startsWith(path, '/profil')} ? 'active'" th:attr="aria-current=${#strings.startsWith(path, '/profil')} ? 'page'">
+					<span class="avatar avatar-sm" aria-hidden="true" th:text="${currentUser.initials}">JN</span>
+					<span class="nav-user-text">
+						<span class="nav-user-name" th:text="${currentUser.displayName}">Meno Priezvisko</span>
+						<small>Môj profil</small>
+					</span>
+				</a>
+				<form class="nav-logout" th:action="@{/odhlasenie}" method="post">
+					<button type="submit"><svg th:replace="~{fragments/icons :: logout}"></svg>Odhlásiť sa</button>
+				</form>
+			</div>
 			<a class="nav-login" th:if="${currentUser == null}" th:href="@{/prihlasenie}" th:attr="aria-current=${#strings.startsWith(path, '/prihlasenie')} ? 'page'">Prihlásiť sa</a>
 			<a class="nav-register" th:if="${currentUser == null}" th:href="@{/registracia}" th:attr="aria-current=${#strings.startsWith(path, '/registracia')} ? 'page'">Registrácia</a>
 		</div>
 	</div>
 </header>
+
+<div th:fragment="messages" th:remove="tag">
+	<p class="alert alert-success" role="status" th:if="${flashSuccess}" th:text="${flashSuccess}">Hotovo.</p>
+	<p class="alert alert-error" role="alert" th:if="${flashError}" th:text="${flashError}">Chyba.</p>
+</div>
+
+<button class="password-toggle" type="button" th:fragment="passwordToggle(field)" th:attr="data-target=${field}" aria-label="Zobraziť heslo" aria-pressed="false">
+	<svg class="icon-show" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+	<svg class="icon-hide" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.1 10.1 0 0 1 12 19c-6.4 0-10-7-10-7a17.6 17.6 0 0 1 4.1-4.9M9.9 5.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a17.7 17.7 0 0 1-2.2 3.2"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M2 2l20 20"/></svg>
+</button>
 
 <main id="obsah" class="error-page" th:fragment="errorPage(code, title, message)">
 	<div class="container error-box">
