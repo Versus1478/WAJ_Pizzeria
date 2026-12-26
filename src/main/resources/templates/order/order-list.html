@@ -13,42 +13,54 @@
 	</th:block>
 
 	<div class="container page" th:unless="${#lists.isEmpty(orders)}">
-		<div class="page-head">
-			<h1>Moje objednávky</h1>
-			<a th:href="@{/ponuka}">Pozrieť ponuku</a>
-		</div>
+		<h1>Moje objednávky</h1>
 
 		<div th:replace="~{fragments/layout :: messages}"></div>
 
-		<ul class="order-list">
-			<li th:each="o : ${orders}">
-				<a class="order-item" th:classappend="${o.progressStep lt 0} ? 'is-cancelled'" th:href="@{/objednavky/{id}(id=${o.id})}">
-					<span class="thumbs" aria-hidden="true">
-						<span class="thumb" th:each="u : ${o.thumbUrls}"><img th:src="@{${u}}" alt=""></span>
-						<span class="thumb" th:if="${#lists.isEmpty(o.thumbUrls)}"><span th:text="${o.initial}">M</span></span>
-					</span>
-					<span class="order-item-main">
-						<strong class="order-item-title" th:text="${o.itemsLabel}">Margherita, Hawai</strong>
-						<span class="order-item-sub">
-							<span th:text="'Objednávka #' + ${o.id}">Objednávka #8</span>
-							<span th:text="${#temporals.format(o.createdAt, 'd. M. yyyy, HH:mm')}">12. 12. 2026, 17:20</span>
-							<span th:text="${o.itemCount} + ' ks'">2 ks</span>
-						</span>
-						<span class="step-bar" th:if="${o.progressStep ge 0 and o.progressStep lt 4}" aria-hidden="true">
-							<i th:each="n : ${#numbers.sequence(0, 4)}" th:classappend="${n le o.progressStep} ? 'on'"></i>
-						</span>
-					</span>
-					<span class="order-item-end">
-						<strong class="order-item-price" th:text="${#numbers.formatDecimal(o.total, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">20,30 €</strong>
-						<span class="badge" th:classappend="${o.statusClass}" th:text="${o.statusLabel}">Nová</span>
-					</span>
-				</a>
-			</li>
-		</ul>
+		<div id="order-live" data-refresh-ms="8000"
+			th:with="active=${orders.?[!finished]}, older=${orders.?[finished]}"
+			th:attr="data-step=${#strings.listJoin(orders.![progressStep], ',')}, data-finished=${#lists.isEmpty(active)}">
+			<ul class="new-orders" th:unless="${#lists.isEmpty(active)}">
+				<li class="new-order" th:each="o : ${active}">
+					<div class="new-order-photos" aria-hidden="true">
+						<img th:each="u : ${o.thumbUrls}" th:classappend="${#strings.startsWith(u, '/images/pizzas/')} ? 'is-cutout'" th:src="@{${u}}" alt="" width="640" height="480">
+					</div>
+					<div class="new-order-head">
+						<h2><a th:href="@{/objednavky/{id}(id=${o.id})}" th:text="${o.itemsLabel}">Vegetariana, Di Mare</a></h2>
+						<strong th:text="${#numbers.formatDecimal(o.total, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">20,30 €</strong>
+					</div>
+					<p th:text="'#' + ${o.id} + ', ' + ${#temporals.format(o.createdAt, 'd. M. yyyy, HH:mm')}">#8, 12. 12. 2026, 17:20</p>
+					<ol class="tracker">
+						<li th:each="label, st : ${o.stageLabels}"
+							th:classappend="${st.index lt o.progressStep ? 'done' : (st.index == o.progressStep ? 'current' : '')}"
+							th:attr="aria-current=${st.index == o.progressStep} ? 'step'"
+							th:text="${label}">Nová</li>
+					</ol>
+				</li>
+			</ul>
+
+			<section class="old-orders" th:unless="${#lists.isEmpty(older)}">
+				<h2 th:unless="${#lists.isEmpty(active)}">Staršie objednávky</h2>
+				<ul>
+					<li th:each="o : ${older}">
+						<time th:text="${#temporals.format(o.createdAt, 'd. M. yyyy')}">1. 12. 2026</time>
+						<a th:href="@{/objednavky/{id}(id=${o.id})}" th:text="${o.itemsLabel}">Mexicana, Vegetariana</a>
+						<em th:if="${o.progressStep lt 0}" th:text="${o.statusLabel}">Zrušená</em>
+						<span class="top-line"></span>
+						<strong th:text="${#numbers.formatDecimal(o.total, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'">18,90 €</strong>
+						<form method="post" th:action="@{/objednavky/{id}/znova(id=${o.id})}">
+							<button type="submit" title="Objednať znova" th:attr="aria-label='Objednať znova, objednávka #' + ${o.id}"><svg th:replace="~{fragments/icons :: repeat}"></svg></button>
+						</form>
+					</li>
+				</ul>
+			</section>
+		</div>
 	</div>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+<script th:src="@{/js/order-tracker.js}" defer></script>
 
 </body>
 </html>

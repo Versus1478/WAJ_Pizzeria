@@ -20,7 +20,6 @@ import sk.ukf.pizzeria.util.TextUtil;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Locale;
 
 @Service
 @PreAuthorize("hasRole('COOK')")
@@ -126,7 +125,6 @@ public class CookOrderService {
 		OrderItemDto dto = new OrderItemDto();
 		dto.setPizzaName(item.getPizzaName());
 		dto.setSizeLabel(item.getSize().getLabel());
-		dto.setSizeCode(item.getSize().name().toLowerCase(Locale.ROOT));
 		dto.setDiameterCm(item.getDiameterCm());
 		dto.setQuantity(item.getQuantity());
 		return dto;

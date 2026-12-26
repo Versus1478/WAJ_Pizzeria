@@ -39,6 +39,8 @@ public class OrderService {
 	private static final String CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 	private static final int CODE_LENGTH = 6;
 	private static final int CODE_ATTEMPTS = 10;
+	private static final List<String> STAGE_LABELS = List.of(OrderStatus.NEW.getLabel(), OrderStatus.IN_PREPARATION.getLabel(),
+			OrderStatus.READY.getLabel(), OrderStatus.DELIVERING.getLabel(), OrderStatus.DELIVERED.getLabel());
 
 	private final PizzaOrderRepository orderRepository;
 	private final CartRepository cartRepository;
@@ -230,6 +232,8 @@ public class OrderService {
 		dto.setStatusLabel(order.getStatus().getLabel());
 		dto.setStatusClass(statusClass(order.getStatus()));
 		dto.setProgressStep(progressStep(order.getStatus()));
+		dto.setFinished(order.getStatus().isFinished());
+		dto.setStageLabels(STAGE_LABELS);
 		dto.setTotal(order.getTotalPrice());
 		dto.setItemCount(order.getItemCount());
 
@@ -255,8 +259,7 @@ public class OrderService {
 		dto.setId(order.getId());
 		dto.setCreatedAt(order.getCreatedAt());
 		dto.setProgressStep(progressStep(order.getStatus()));
-		dto.setStageLabels(List.of(OrderStatus.NEW.getLabel(), OrderStatus.IN_PREPARATION.getLabel(),
-				OrderStatus.READY.getLabel(), OrderStatus.DELIVERING.getLabel(), OrderStatus.DELIVERED.getLabel()));
+		dto.setStageLabels(STAGE_LABELS);
 		dto.setCanCancel(order.getStatus() == OrderStatus.NEW);
 		dto.setFinished(order.getStatus().isFinished());
 		dto.setCancelled(order.getStatus() == OrderStatus.CANCELLED);

@@ -15,6 +15,8 @@ public class OrderSummaryDto {
 	private int itemCount;
 
 	private int progressStep;
+	private boolean finished;
+	private List<String> stageLabels = new ArrayList<>();
 	private String itemsLabel;
 	private String initial;
 	private List<String> thumbUrls = new ArrayList<>();
@@ -76,6 +78,22 @@ public class OrderSummaryDto {
 
 	public void setProgressStep(int progressStep) {
 		this.progressStep = progressStep;
+	}
+
+	public boolean isFinished() {
+		return finished;
+	}
+
+	public void setFinished(boolean finished) {
+		this.finished = finished;
+	}
+
+	public List<String> getStageLabels() {
+		return stageLabels;
+	}
+
+	public void setStageLabels(List<String> stageLabels) {
+		this.stageLabels = stageLabels;
 	}
 
 	public String getItemsLabel() {

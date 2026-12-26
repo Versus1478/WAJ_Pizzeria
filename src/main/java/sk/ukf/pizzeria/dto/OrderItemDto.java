@@ -6,7 +6,6 @@ public class OrderItemDto {
 
 	private String pizzaName;
 	private String sizeLabel;
-	private String sizeCode;
 	private Integer diameterCm;
 	private BigDecimal unitPrice;
 	private int quantity;
@@ -29,14 +28,6 @@ public class OrderItemDto {
 
 	public void setSizeLabel(String sizeLabel) {
 		this.sizeLabel = sizeLabel;
-	}
-
-	public String getSizeCode() {
-		return sizeCode;
-	}
-
-	public void setSizeCode(String sizeCode) {
-		this.sizeCode = sizeCode;
 	}
 
 	public Integer getDiameterCm() {
