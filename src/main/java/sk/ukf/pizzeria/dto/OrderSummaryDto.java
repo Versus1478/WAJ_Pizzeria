@@ -10,15 +10,11 @@ public class OrderSummaryDto {
 	private Long id;
 	private LocalDateTime createdAt;
 	private String statusLabel;
-	private String statusClass;
 	private BigDecimal total;
-	private int itemCount;
-
 	private int progressStep;
 	private boolean finished;
 	private List<String> stageLabels = new ArrayList<>();
 	private String itemsLabel;
-	private String initial;
 	private List<String> thumbUrls = new ArrayList<>();
 
 	public OrderSummaryDto() {
@@ -48,28 +44,12 @@ public class OrderSummaryDto {
 		this.statusLabel = statusLabel;
 	}
 
-	public String getStatusClass() {
-		return statusClass;
-	}
-
-	public void setStatusClass(String statusClass) {
-		this.statusClass = statusClass;
-	}
-
 	public BigDecimal getTotal() {
 		return total;
 	}
 
 	public void setTotal(BigDecimal total) {
 		this.total = total;
-	}
-
-	public int getItemCount() {
-		return itemCount;
-	}
-
-	public void setItemCount(int itemCount) {
-		this.itemCount = itemCount;
 	}
 
 	public int getProgressStep() {
@@ -102,14 +82,6 @@ public class OrderSummaryDto {
 
 	public void setItemsLabel(String itemsLabel) {
 		this.itemsLabel = itemsLabel;
-	}
-
-	public String getInitial() {
-		return initial;
-	}
-
-	public void setInitial(String initial) {
-		this.initial = initial;
 	}
 
 	public List<String> getThumbUrls() {

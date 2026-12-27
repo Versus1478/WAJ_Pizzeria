@@ -8,7 +8,6 @@ public class CartDto {
 
 	private List<CartItemDto> items = new ArrayList<>();
 	private BigDecimal total = BigDecimal.ZERO;
-	private int totalQuantity;
 	private boolean hasUnavailable;
 
 	public CartDto() {
@@ -28,14 +27,6 @@ public class CartDto {
 
 	public void setTotal(BigDecimal total) {
 		this.total = total;
-	}
-
-	public int getTotalQuantity() {
-		return totalQuantity;
-	}
-
-	public void setTotalQuantity(int totalQuantity) {
-		this.totalQuantity = totalQuantity;
 	}
 
 	public boolean isHasUnavailable() {

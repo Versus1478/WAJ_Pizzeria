@@ -876,11 +876,6 @@ a {
 	border-radius: 999px;
 }
 
-.badge-ok {
-	color: #1f4d2a;
-	background: #e2f2e4;
-}
-
 .badge-off {
 	color: var(--red-dark);
 	background: #fbe4e2;
@@ -1031,16 +1026,6 @@ a {
 	.btn:focus-visible {
 		transform: none;
 	}
-}
-
-.badge-new {
-	color: #7a4b00;
-	background: #fdeec8;
-}
-
-.badge-progress {
-	color: #1d4466;
-	background: #deecf8;
 }
 
 .num {

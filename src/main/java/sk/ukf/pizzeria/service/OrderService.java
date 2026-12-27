@@ -205,15 +205,6 @@ public class OrderService {
 				.orElseThrow(() -> new ResourceNotFoundException("Používateľ neexistuje: " + userId));
 	}
 
-	private String statusClass(OrderStatus status) {
-		return switch (status) {
-			case NEW -> "badge-new";
-			case IN_PREPARATION, READY, DELIVERING -> "badge-progress";
-			case DELIVERED -> "badge-ok";
-			case CANCELLED -> "badge-off";
-		};
-	}
-
 	private int progressStep(OrderStatus status) {
 		return switch (status) {
 			case NEW -> 0;
@@ -230,12 +221,10 @@ public class OrderService {
 		dto.setId(order.getId());
 		dto.setCreatedAt(order.getCreatedAt());
 		dto.setStatusLabel(order.getStatus().getLabel());
-		dto.setStatusClass(statusClass(order.getStatus()));
 		dto.setProgressStep(progressStep(order.getStatus()));
 		dto.setFinished(order.getStatus().isFinished());
 		dto.setStageLabels(STAGE_LABELS);
 		dto.setTotal(order.getTotalPrice());
-		dto.setItemCount(order.getItemCount());
 
 		List<String> names = order.getItems().stream().map(OrderItem::getPizzaName).distinct().toList();
 		String label = String.join(", ", names.subList(0, Math.min(2, names.size())));
@@ -243,7 +232,6 @@ public class OrderService {
 			label += " a ďalšie (" + (names.size() - 2) + ")";
 		}
 		dto.setItemsLabel(label);
-		dto.setInitial(names.isEmpty() ? "?" : names.get(0).substring(0, 1).toUpperCase(Locale.ROOT));
 		dto.setThumbUrls(order.getItems().stream()
 				.map(OrderItem::getPizzaSize)
 				.filter(size -> size != null && size.getPizza().getImageUrl() != null)

@@ -62,7 +62,6 @@ public class CartService {
 					.filter(CartItemDto::isAvailable)
 					.map(CartItemDto::getLineTotal)
 					.reduce(BigDecimal.ZERO, BigDecimal::add));
-			dto.setTotalQuantity(items.stream().mapToInt(CartItemDto::getQuantity).sum());
 			dto.setHasUnavailable(items.stream().anyMatch(i -> !i.isAvailable()));
 		});
 		return dto;
