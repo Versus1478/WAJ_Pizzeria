@@ -13,11 +13,15 @@ Webová aplikácia na objednávanie pizze s rozhraním pre zákazníka, kuchára
 
 | Domov | Ponuka s filtrom |
 |---|---|
-| ![Domovská stránka](docs/screenshots/home.jpg) | ![Ponuka pízz s filtrom Mäsová](docs/screenshots/offer.jpg) |
+| ![Domovská stránka](docs/screenshots/home.jpg) | ![Ponuka pízz s filtrom Odporúčame](docs/screenshots/offer.jpg) |
 
-| Košík | Detail objednávky s históriou stavov |
+| Košík | Moje objednávky |
 |---|---|
-| ![Košík zákazníka](docs/screenshots/cart.jpg) | ![Detail doručenej objednávky](docs/screenshots/order-detail.jpg) |
+| ![Košík zákazníka](docs/screenshots/cart.jpg) | ![Aktuálne a staršie objednávky zákazníka](docs/screenshots/orders.jpg) |
+
+| Detail objednávky s históriou stavov | Rozvoz pre kuriéra |
+|---|---|
+| ![Detail pripravenej objednávky](docs/screenshots/order-detail.jpg) | ![Prehľad objednávok pre kuriéra](docs/screenshots/courier-orders.jpg) |
 
 **Prehľad kuchára**, obnovuje sa sám každých 8 sekúnd:
 
